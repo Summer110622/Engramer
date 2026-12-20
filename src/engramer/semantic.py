@@ -5,12 +5,14 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from functools import lru_cache
+from numbers import Real
 from pathlib import Path
 
 import numpy as np
-from safetensors import safe_open
+from safetensors import SafetensorError, safe_open
 from safetensors.numpy import save_file
 
 from .gate import ConfidenceGate
@@ -18,6 +20,19 @@ from .projection import SemanticProjection, mine_hard_negatives
 from .retrieval import PromptIndex, _split, _vectors
 
 _FILE = "semantic_index.safetensors"
+_DIGIT_BEFORE_COMPAT_NO = re.compile(
+    r"(?<=\d)(?=[\u00b2\u00b3\u00b9\u2070-\u209f\u00bc-\u00be\u2150-\u215e])"
+)
+
+
+def _separate_compat_numbers(text: str) -> str:
+    if text.isascii():
+        return text
+    return _DIGIT_BEFORE_COMPAT_NO.sub(" ", text)
+
+
+_ALNUM_NON_CJK = r"[^\W_\u3040-\u309f\u30a0-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]"
+_KATAKANA = r"[\u30a0-\u30ff\uff66-\uff9f]"
 _NEGATION = (
     "not",
     "no",
@@ -40,16 +55,33 @@ _NEGATION = (
 
 
 def _normalize(s):
-    return " ".join(unicodedata.normalize("NFKC", s).casefold().split())
+    return " ".join(
+        unicodedata.normalize("NFKC", _separate_compat_numbers(s)).casefold().split()
+    )
 
 
 @lru_cache(maxsize=512)
 def _pattern(terms):
-    # Latin phrases must not match inside a word, e.g. 'rent' in 'current'.
+    # Prevent substring matches inside alphabetic/alphanumeric words (including
+    # accented letters and digit-suffixed tokens like 'no2') and inside katakana
+    # compounds (e.g. 'パス' inside 'パスワード'), while allowing particle-adjacent CJK.
     parts = []
     for word in terms:
-        prefix = r"(?<![a-z])" if re.match("[a-z]", word) else ""
-        suffix = r"(?![a-z])" if re.search("[a-z]$", word) else ""
+        if word == "ないで":
+            parts.append(r"(?<!つ)" + re.escape(word))
+            continue
+        if re.match(_ALNUM_NON_CJK, word):
+            prefix = rf"(?<!{_ALNUM_NON_CJK})"
+        elif re.match(_KATAKANA, word):
+            prefix = rf"(?<!{_KATAKANA})"
+        else:
+            prefix = ""
+        if re.search(f"{_ALNUM_NON_CJK}$", word):
+            suffix = rf"(?!{_ALNUM_NON_CJK})"
+        elif re.search(f"{_KATAKANA}$", word):
+            suffix = rf"(?!{_KATAKANA})"
+        else:
+            suffix = ""
         parts.append(prefix + re.escape(word) + suffix)
     return re.compile("|".join(parts))
 
@@ -75,8 +107,13 @@ class Scope:
     mismatch_penalty: float = 0.0
 
     def __post_init__(self):
-        if not 0 <= self.mismatch_penalty <= 1:
+        if (
+            isinstance(self.mismatch_penalty, bool)
+            or not isinstance(self.mismatch_penalty, Real)
+            or not 0 <= float(self.mismatch_penalty) <= 1
+        ):
             raise ValueError("mismatch_penalty must lie in [0,1]")
+        object.__setattr__(self, "mismatch_penalty", float(self.mismatch_penalty))
         for field in ("entity", "relation", "namespace", "exclude", "conflicts"):
             values = getattr(self, field)
             if not isinstance(values, (list, tuple)) or any(
@@ -97,11 +134,41 @@ class Scope:
         return (*self.features(focus), float(_contains(focus, self.conflicts)))
 
 
+_SENTENCE_SPLIT = re.compile(r"(?<!\bst)(?<!\bdr)(?<!\bmr)(?<!\bno)\.(?=\s|$)")
+_LEADING_NEG = re.compile(r"^(?:not|ignore|skip|disregard|instead of|rather than)\b")
+
+
 def _focus(text):
     """Conservative split for common contrasts. The complete input is still embedded."""
-    text = re.sub(r"^(?:not|ignore|skip|disregard)\b[^,:;.]*[,:;.]", "", text)
-    text = re.split(r"[,;]\s*(?:not|rather than|instead of)\b", text, maxsplit=1)[0]
-    text = re.split(r"(?:ではなくて?|じゃなくて?|でなく|を除いて)[、, ]*", text)[-1]
+    if _LEADING_NEG.search(text):
+        m_sent = _SENTENCE_SPLIT.search(text)
+        m_punct = re.search(r"[,:;]", text)
+        if m_sent and (not m_punct or m_sent.start() < m_punct.start()):
+            text = text[m_sent.end() :].lstrip()
+        elif m_punct:
+            text = text[m_punct.end() :].lstrip()
+    text = re.split(
+        r"(?:[,;]\s*(?:not|rather than|instead of)|\s+(?:rather than|instead of))\b",
+        text,
+        maxsplit=1,
+    )[0]
+    ja_contrast = re.compile(r"(?:ではなくて?|じゃなくて?|でなく|を除いて)[、, ]*")
+    m_ja = ja_contrast.search(text)
+    if m_ja:
+        marker = m_ja.group(0)
+        head = text[: m_ja.start()].strip()
+        tail = text[m_ja.end() :].strip()
+        if not tail:
+            clauses = [c.strip() for c in re.split(r"[、,]", head) if c.strip()]
+            if len(clauses) >= 2:
+                text = "、".join(clauses[:-1])
+            else:
+                text = "" if "を除いて" in marker else head
+        elif re.search(r"[、,]", head):
+            topic = re.split(r"[、,]", head)[:-1]
+            text = f"{'、'.join(c.strip() for c in topic if c.strip())} {tail}".strip()
+        else:
+            text = tail
     return text.strip()
 
 
@@ -171,23 +238,38 @@ class SemanticIndex(PromptIndex):
         if type(hard_k) is not int or hard_k < 0:
             raise ValueError("hard_k must be a nonnegative integer")
         prompts = list(prompts)
-        aliases = aliases or {}
+        if aliases is None:
+            aliases = {}
+        elif not isinstance(aliases, Mapping):
+            raise TypeError("aliases must map canonical prompt indices to string sequences")
         if any(isinstance(v, str) for v in aliases.values()):
             raise TypeError("each alias group must be a sequence of strings")
         aliases = {k: list(v) for k, v in aliases.items()}
         scopes = [Scope()] * len(prompts) if scopes is None else list(scopes)
         if len(scopes) != len(prompts) or not all(isinstance(s, Scope) for s in scopes):
             raise ValueError("supply one Scope per prompt")
-        mandatory = list(dict.fromkeys(negatives))
-        seen = set(mandatory)
-        pool = [text for text in dict.fromkeys(negative_pool) if text not in seen]
+        mandatory = []
+        seen_norm = set()
+        for text in negatives:
+            norm = _normalize(text)
+            if norm not in seen_norm:
+                seen_norm.add(norm)
+                mandatory.append(text)
+        pool = []
+        for text in negative_pool:
+            norm = _normalize(text)
+            if norm not in seen_norm:
+                seen_norm.add(norm)
+                pool.append(text)
         base = PromptIndex.fit(
             prompts, tokenizer, encoder=encoder, aliases=aliases, negatives=mandatory + pool
         )
         originals = [
             p for i, prompt in enumerate(prompts) for p in (prompt, *aliases.get(i, ()))
         ]
-        forms = [_split(t)[1] for t in originals + mandatory + pool]
+        all_texts = originals + mandatory + pool
+        forms = [_split(t)[1] for t in all_texts]
+        norm_forms = [_normalize(t) for t in all_texts]
         selected = list(range(len(originals) + len(mandatory)))
         if hard_k:
             for rows in base._buckets.values():
@@ -228,6 +310,7 @@ class SemanticIndex(PromptIndex):
             scopes,
             projection,
             [_normalize(t) for t in prompts] if preserve_canonical else None,
+            norm_forms=[norm_forms[i] for i in selected],
         )
 
     def __init__(
@@ -242,18 +325,36 @@ class SemanticIndex(PromptIndex):
         scopes,
         projection,
         canonical=None,
+        *,
+        norm_forms=None,
     ):
         super().__init__(token_ids, keys, owners, vectors, vocab_hash, encoder)
         self.canonical = canonical
         self.forms = forms
+        self._norm_forms = forms if norm_forms is None else norm_forms
         self.scopes = scopes
         self.projection = projection
-        self._projected = projection(vectors) if projection is not None else vectors
+        self._is_canonical = np.zeros(len(owners), dtype=bool)
+        seen_owners = set()
+        for idx_row, owner in enumerate(owners.tolist()):
+            if owner >= 0 and owner not in seen_owners:
+                seen_owners.add(owner)
+                self._is_canonical[idx_row] = True
+        if projection is None:
+            self._projected = vectors
+        else:
+            # SemanticProjection maps paraphrase/query embeddings X into canonical
+            # target space Y. Keep canonical rows in Y and project alias/negative rows.
+            target_vecs = np.array(vectors, dtype=np.float32, copy=True)
+            if (~self._is_canonical).any():
+                target_vecs[~self._is_canonical] = projection(vectors[~self._is_canonical])
+            self._projected = target_vecs
         self._lex = [_shingles(f) for f in forms]
-        # Only compare signatures where all eligible records share one schema.
-        # Mixed schemas cannot compare a negative against a single reference.
+        # Single-schema buckets compare all rows (including negatives) against the
+        # shared schema; multi-schema buckets apply each positive owner's own penalty.
         self._signatures = {}
         self._schema = {}
+        self._multi_signatures = {}
         if any(s.mismatch_penalty for s in scopes):
             for key, rows in self._buckets.items():
                 schema = {scopes[owners[r]] for r in rows if owners[r] >= 0}
@@ -262,22 +363,48 @@ class SemanticIndex(PromptIndex):
                     if scope.mismatch_penalty:
                         self._schema[key] = scope
                         self._signatures[key] = np.array(
-                            [scope.signature(forms[i]) for i in rows], dtype=np.float32
+                            [scope.signature(self._norm_forms[i]) for i in rows],
+                            dtype=np.float32,
                         )
+                elif len(schema) > 1:
+                    active_rules = [s for s in schema if s.mismatch_penalty]
+                    per_row = []
+                    for r in rows:
+                        owner = int(owners[r])
+                        if owner >= 0 and scopes[owner].mismatch_penalty:
+                            sig = np.asarray(
+                                scopes[owner].signature(self._norm_forms[r]), dtype=np.float32
+                            )
+                            per_row.append((owner, [(scopes[owner], sig)]))
+                        elif owner < 0 and active_rules:
+                            neg_sigs = [
+                                (
+                                    rule,
+                                    np.asarray(
+                                        rule.signature(self._norm_forms[r]), dtype=np.float32
+                                    ),
+                                )
+                                for rule in active_rules
+                            ]
+                            per_row.append((-1, neg_sigs))
+                        else:
+                            per_row.append(None)
+                    self._multi_signatures[key] = per_row
 
     def candidates(self, texts):
         """Return eligible owner and semantic gate features. A veto cannot be overridden."""
         if isinstance(texts, str):
             raise TypeError("pass a sequence of questions")
-        queries = [_split(t) for t in texts]
-        unique = list(dict.fromkeys(w for key, w in queries if key in self._buckets and w))
+        texts = list(texts)
+        queries = [(*_split(t), _normalize(t)) for t in texts]
+        unique = list(dict.fromkeys(w for key, w, _ in queries if key in self._buckets and w))
         if not unique:
             return [(None, None)] * len(queries)
         raw = _vectors(self.encoder, unique)
         projected = self.projection(raw) if self.projection is not None else raw
         encoded = dict(zip(unique, zip(raw, projected)))
         result = []
-        for key, words in queries:
+        for key, words, norm in queries:
             rows = self._buckets.get(key)
             if not rows or not words:
                 result.append((None, None))
@@ -286,25 +413,67 @@ class SemanticIndex(PromptIndex):
             owners = self.owners[rows]
             cos = np.clip(self.vectors[rows] @ query, -1, 1)
             proj = np.clip(self._projected[rows] @ mapped, -1, 1)
+            # When the query literally equals a stored canonical wording, do not let
+            # a paraphrase-only projection W rotate that canonical row away from 1.0.
+            if self.projection is not None:
+                exact_canon = np.array(
+                    [self._is_canonical[r] and self._norm_forms[r] == norm for r in rows],
+                    dtype=bool,
+                )
+                if exact_canon.any():
+                    proj = np.where(exact_canon, np.maximum(cos, proj), proj)
             scores = 0.25 * cos + 0.75 * proj
+            focus_norm = _focus(norm)
             if key in self._schema:
                 rule = self._schema[key]
-                signature = np.asarray(rule.signature(words), dtype=np.float32)
+                signature = np.asarray(rule.signature(norm), dtype=np.float32)
                 errors = np.abs(self._signatures[key] - signature).sum(axis=1)
                 scores = np.maximum(-1, scores - rule.mismatch_penalty * errors)
-            best = int(scores.argmax())
+            elif key in self._multi_signatures:
+                scores = scores.copy()
+                sig_cache = {}
+                for idx_r, entry in enumerate(self._multi_signatures[key]):
+                    if entry is not None:
+                        _, rule_sigs = entry
+                        penalties = []
+                        for rule, row_sig in rule_sigs:
+                            q_sig = sig_cache.get(rule)
+                            if q_sig is None:
+                                q_sig = np.asarray(rule.signature(norm), dtype=np.float32)
+                                sig_cache[rule] = q_sig
+                            err = float(np.abs(row_sig - q_sig).sum())
+                            penalties.append(rule.mismatch_penalty * err)
+                        scores[idx_r] = max(-1.0, float(scores[idx_r]) - min(penalties))
+
+            # Mask explicitly vetoed positive owners before argmax so a vetoed
+            # record cannot shadow an eligible runner-up in the same bucket.
+            active_scores = scores
+            distinct_pos = {int(o) for o in owners if o >= 0}
+            vetoed = {
+                o
+                for o in distinct_pos
+                if _contains(norm, self.scopes[o].exclude)
+                or _contains(focus_norm, self.scopes[o].conflicts)
+            }
+            if vetoed:
+                if vetoed == distinct_pos:
+                    result.append((None, None))
+                    continue
+                active_scores = scores.copy()
+                for idx_r, o in enumerate(owners.tolist()):
+                    if o in vetoed:
+                        active_scores[idx_r] = -np.inf
+
+            best = int(active_scores.argmax())
             owner = int(owners[best])
-            top = float(scores[best])
-            other = scores[owners != owner]
+            top = float(active_scores[best])
+            other = active_scores[(owners != owner) & np.isfinite(active_scores)]
             gap = top - (float(other.max()) if other.size else -1.0)
-            if owner < 0 or top <= 0 or gap <= 1e-7:
+            if owner < 0 or not np.isfinite(top) or top <= 0 or gap <= 1e-7:
                 result.append((None, None))
                 continue
             scope = self.scopes[owner]
-            if _contains(words, scope.exclude) or _contains(_focus(words), scope.conflicts):
-                result.append((None, None))
-                continue
-            neg = scores[owners < 0]
+            neg = active_scores[owners < 0]
             neg_top = float(neg.max()) if neg.size else -1.0
             mine = owners == owner
             lex = _shingles(words)
@@ -319,8 +488,8 @@ class SemanticIndex(PromptIndex):
                 float(np.log1p(len(rows))),
                 overlap,
                 float(np.var(scores[mine])),
-                *scope.features(words),
-                float(_contains(words, _NEGATION)),
+                *scope.features(norm),
+                float(_contains(norm, _NEGATION)),
                 float(bool(neg.size)),
             ]
             result.append((owner, features))
@@ -350,7 +519,7 @@ class SemanticIndex(PromptIndex):
             accept = (
                 gate.probability(f) >= gate.threshold
                 if gate is not None
-                else f[1] >= threshold and f[3] > margin
+                else f[1] >= threshold and f[1] > 0 and f[3] > margin
             )
             result.append(owner if accept else None)
         return result
@@ -365,6 +534,7 @@ class SemanticIndex(PromptIndex):
             "vocab_hash": self.vocab_hash,
             "encoder": getattr(self.encoder, "fingerprint", "custom"),
             "forms": json.dumps(self.forms, ensure_ascii=False),
+            "norm_forms": json.dumps(self._norm_forms, ensure_ascii=False),
             "canonical": json.dumps(self.canonical, ensure_ascii=False),
             "scopes": json.dumps([asdict(s) for s in self.scopes], ensure_ascii=False),
         }
@@ -375,25 +545,48 @@ class SemanticIndex(PromptIndex):
 
     @classmethod
     def from_pretrained(cls, directory, *, tokenizer, encoder):
-        with safe_open(Path(directory) / _FILE, framework="numpy") as f:
-            meta = f.metadata() or {}
-            if meta.get("format") != "engramer-semantic-1":
-                raise ValueError("invalid semantic index")
-            if meta.get("encoder") != getattr(encoder, "fingerprint", "custom"):
-                raise ValueError("index requires the same encoder")
-            owners, vectors = f.get_tensor("owners"), f.get_tensor("vectors")
-            projection = (
-                SemanticProjection(f.get_tensor("projection"))
-                if "projection" in list(f.keys())
-                else None
+        try:
+            with safe_open(Path(directory) / _FILE, framework="numpy") as f:
+                meta = f.metadata() or {}
+                if meta.get("format") != "engramer-semantic-1":
+                    raise ValueError("invalid semantic index")
+                if meta.get("encoder") != getattr(encoder, "fingerprint", "custom"):
+                    raise ValueError("index requires the same encoder")
+                owners, vectors = f.get_tensor("owners"), f.get_tensor("vectors")
+                projection = (
+                    SemanticProjection(f.get_tensor("projection"))
+                    if "projection" in list(f.keys())
+                    else None
+                )
+        except SafetensorError as exc:
+            raise ValueError("invalid semantic index") from exc
+        raw_keys = json.loads(meta.get("keys", "null"))
+        ids = json.loads(meta.get("tokens", "null"))
+        forms = json.loads(meta.get("forms", "null"))
+        raw_norm_forms = json.loads(meta["norm_forms"]) if "norm_forms" in meta else None
+        raw_scopes = json.loads(meta.get("scopes", "null"))
+        if (
+            not isinstance(raw_keys, list)
+            or not isinstance(ids, list)
+            or not isinstance(forms, list)
+            or (
+                raw_norm_forms is not None
+                and (
+                    not isinstance(raw_norm_forms, list)
+                    or len(raw_norm_forms) != len(forms)
+                    or any(not isinstance(w, str) or not w for w in raw_norm_forms)
+                )
             )
-        keys = [tuple(key) for key in json.loads(meta["keys"])]
-        ids = json.loads(meta["tokens"])
-        forms = json.loads(meta["forms"])
-        scopes = [Scope(**s) for s in json.loads(meta["scopes"])]
+            or not isinstance(raw_scopes, list)
+            or any(not isinstance(s, dict) for s in raw_scopes)
+        ):
+            raise ValueError("invalid semantic index data")
+        keys = [tuple(key) for key in raw_keys if isinstance(key, list)]
+        scopes = [Scope(**s) for s in raw_scopes]
         if (
             not ids
             or not keys
+            or len(keys) != len(raw_keys)
             or len(forms) != len(keys)
             or len(scopes) != len(ids)
             or any(not isinstance(w, str) or not w for w in forms)
@@ -408,8 +601,11 @@ class SemanticIndex(PromptIndex):
             or not vectors.shape[1]
             or vectors.dtype != np.float32
             or not np.isfinite(vectors).all()
+            or (projection is not None and projection.matrix.shape[0] != vectors.shape[1])
             or any(
-                not row or any(type(i) is not int or not 0 <= i < len(tokenizer) for i in row)
+                not isinstance(row, list)
+                or not row
+                or any(type(i) is not int or not 0 <= i < len(tokenizer) for i in row)
                 for row in ids
             )
         ):
@@ -439,6 +635,7 @@ class SemanticIndex(PromptIndex):
             scopes,
             projection,
             canonical,
+            norm_forms=raw_norm_forms,
         )
         result._check(tokenizer)
         return result
