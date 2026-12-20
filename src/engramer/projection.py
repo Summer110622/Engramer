@@ -6,7 +6,7 @@ from numbers import Real
 from pathlib import Path
 
 import numpy as np
-from safetensors import safe_open
+from safetensors import SafetensorError, safe_open
 from safetensors.numpy import save_file
 
 _FILE = "semantic_projection.safetensors"
@@ -60,13 +60,42 @@ class SemanticProjection:
         if not np.isfinite(ridge) or ridge <= 0:
             raise ValueError("ridge must be finite and positive")
 
-        # Solve for the residual W - I. Use a sample-space solve for few-shot fits.
+        # Scale (X, Y, sqrt(ridge)) jointly when entries exceed 1e140 so y - x,
+        # SVD and ridge weighting stay exact without float64 overflow.
         n, d = x.shape
+        peak = max(float(np.max(np.abs(x))), float(np.max(np.abs(y))))
+        sqrt_ridge = float(np.sqrt(ridge))
+        if peak > 1e140 or sqrt_ridge > 1e140:
+            scale = max(peak, sqrt_ridge)
+            xs = x / scale
+            ys = y / scale
+            sr = sqrt_ridge / scale
+            u, s, vt = np.linalg.svd(xs, full_matrices=False)
+            m = np.maximum(s, sr)
+            inv = np.where(
+                m == 0,
+                0.0,
+                (s / np.where(m == 0, 1.0, m))
+                / (
+                    np.where(m == 0, 1.0, m)
+                    * (
+                        (s / np.where(m == 0, 1.0, m)) ** 2
+                        + (sr / np.where(m == 0, 1.0, m)) ** 2
+                    )
+                ),
+            )
+            delta = (vt.T * inv) @ (u.T @ (ys - xs))
+            return cls(np.eye(d) + delta)
+
         residual = y - x
-        if ridge <= np.finfo(float).eps * max(n, d) * np.sum(x * x):
-            # Avoid losing a small ridge term to rounding on a rank-deficient Gram matrix.
+        norm_sq = float(np.sum(x * x))
+        if norm_sq > 0 and ridge <= np.sqrt(np.finfo(float).eps) * max(n, d) * norm_sq:
             u, s, vt = np.linalg.svd(x, full_matrices=False)
-            delta = (vt.T * (s / (s * s + ridge))) @ (u.T @ residual)
+            m = np.maximum(s, sqrt_ridge)
+            s_m = s / m
+            r_m = sqrt_ridge / m
+            inv = (s_m / m) / (s_m * s_m + r_m * r_m)
+            delta = (vt.T * inv) @ (u.T @ residual)
         elif n < d:
             delta = x.T @ np.linalg.solve(x @ x.T + ridge * np.eye(n), residual)
         else:
@@ -75,10 +104,14 @@ class SemanticProjection:
 
     def __call__(self, X):
         """Return normalized float32 rows. A zero result stays zero."""
-        x = _matrix(X, allow_empty=True)
+        x = _matrix(X, allow_empty=True).astype(np.float64, copy=False)
         if x.shape[1] != self.matrix.shape[0]:
             raise ValueError("input width differs from projection width")
-        projected = x.astype(np.float64, copy=False) @ self.matrix
+        if not len(x):
+            return np.empty_like(x, dtype=np.float32)
+        scale = np.max(np.abs(x), axis=1, keepdims=True)
+        scaled = x / np.where(scale == 0, 1.0, scale)
+        projected = scaled @ self.matrix.astype(np.float64)
         return _normalize(_matrix(projected, allow_empty=True)).astype(np.float32)
 
     def save_pretrained(self, directory):
@@ -88,10 +121,15 @@ class SemanticProjection:
 
     @classmethod
     def from_pretrained(cls, directory):
-        with safe_open(Path(directory) / _FILE, framework="numpy") as f:
-            if (f.metadata() or {}).get("format") != _FORMAT or f.keys() != ["matrix"]:
-                raise ValueError("unrecognized semantic projection")
-            w = f.get_tensor("matrix")
+        try:
+            with safe_open(Path(directory) / _FILE, framework="numpy") as f:
+                if (f.metadata() or {}).get("format") != _FORMAT or list(f.keys()) != [
+                    "matrix"
+                ]:
+                    raise ValueError("unrecognized semantic projection")
+                w = f.get_tensor("matrix")
+        except SafetensorError as exc:
+            raise ValueError("invalid semantic projection file") from exc
         if w.dtype != np.float32:
             raise ValueError("expected a float32 projection")
         return cls(w)
