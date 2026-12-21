@@ -27,20 +27,41 @@ class EngramLogitsProcessor(LogitsProcessor):
         return self._apply(map(self.adapter.lookup, suffixes), scores)
 
     def _apply(self, corrections, scores):
+        if self.strength == 0:
+            return scores
+        width = scores.size(-1)
         rows, tokens, deltas = [], [], []
         for row, updates in enumerate(corrections):
+            if any(
+                not isinstance(t, Integral) or isinstance(t, bool) or not 0 <= t < width
+                for t in updates
+            ):
+                raise ValueError("correction token IDs must lie within the score vocabulary")
             rows.extend([row] * len(updates))
-            tokens.extend(updates)
+            tokens.extend(int(t) for t in updates)
             deltas.extend(updates.values())
         if not rows:
             return scores
 
         result = scores.clone()
         base = scores[rows, tokens]
-        adjusted = base + scores.new_tensor(deltas) * self.strength
+        acc_dtype = torch.float64 if scores.dtype == torch.float64 else torch.float32
+        scaled = torch.tensor(deltas, device=scores.device, dtype=acc_dtype) * float(
+            self.strength
+        )
+        adjusted = (base.to(acc_dtype) + scaled).to(scores.dtype)
         # Stay additive even when a very large residual overflows fp16. Never
-        # turn an existing -inf mask into a NaN or introduce an infinite score.
-        result[rows, tokens] = torch.where(torch.isfinite(adjusted), adjusted, base)
+        # turn an existing -inf mask into a NaN, introduce an infinite score, or
+        # drop only the strongest update in a row while keeping weaker updates.
+        row_tensor = torch.tensor(rows, device=scores.device, dtype=torch.long)
+        new_overflow = torch.isfinite(base) & ~torch.isfinite(adjusted)
+        if bool(new_overflow.any()):
+            bad_rows = torch.zeros(scores.size(0), device=scores.device, dtype=torch.bool)
+            bad_rows[row_tensor[new_overflow]] = True
+            keep = torch.isfinite(adjusted) & ~bad_rows[row_tensor]
+        else:
+            keep = torch.isfinite(adjusted)
+        result[rows, tokens] = torch.where(keep, adjusted, base)
         return result
 
 
@@ -88,11 +109,22 @@ class ContinuationLogitsProcessor(EngramLogitsProcessor):
 
     def __init__(self, adapter, strength, input_ids, matches, canonical_ids, answer_ids):
         super().__init__(adapter, strength)
+        if input_ids.ndim != 2:
+            raise ValueError("expected a 2D [batch, length] input_ids tensor")
         answers = _answers(answer_ids, len(canonical_ids), adapter.config.vocab_size)
         self.width = input_ids.size(1)
         self.paths = {}
+        owners_by_key = {}
         by_owner = {None: ((), ())}
         for prompt, owner in zip(input_ids.tolist(), matches, strict=True):
+            if owner is not None:
+                if (
+                    not isinstance(owner, Integral)
+                    or isinstance(owner, bool)
+                    or not 0 <= int(owner) < len(canonical_ids)
+                ):
+                    raise ValueError("matches must contain canonical prompt indices or None")
+                owner = int(owner)
             if owner not in by_owner:
                 # Snapshot only coefficients supported by the fitted memory. At a
                 # suffix collision, alternative continuations belong to other facts.
@@ -107,9 +139,10 @@ class ContinuationLogitsProcessor(EngramLogitsProcessor):
                 by_owner[owner] = (answers[owner][: len(weights)], tuple(weights))
             key = tuple(prompt)
             path = by_owner[owner]
-            if self.paths.setdefault(key, path) != path:
+            if owners_by_key.setdefault(key, owner) != owner and self.paths.get(key) != path:
                 raise ValueError("identical model inputs must route to the same correction")
-        self.max_steps = max(len(tokens) for tokens, _ in self.paths.values())
+            self.paths.setdefault(key, path)
+        self.max_steps = max((len(tokens) for tokens, _ in self.paths.values()), default=0)
 
     def _correction(self, row, step):
         tokens, weights = self.paths.get(tuple(row[: self.width]), ((), ()))

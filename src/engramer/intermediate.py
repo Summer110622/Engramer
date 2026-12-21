@@ -32,10 +32,11 @@ def intermediate_memory(model, memory, layer, *, strength=1.0, ridge=0.1):
     def pre(module, args, kwargs):
         nonlocal current
         ids = kwargs.get("input_ids", args[0] if args else None)
+        use_cache = kwargs.get("use_cache", getattr(model.config, "use_cache", False))
         if (
             ids is None
             or ids.ndim != 2
-            or kwargs.get("use_cache", model.config.use_cache) is not False
+            or use_cache is not False
             or kwargs.get("past_key_values") is not None
         ):
             raise ValueError(
@@ -46,40 +47,57 @@ def intermediate_memory(model, memory, layer, *, strength=1.0, ridge=0.1):
             raise ValueError("intermediate memory requires unpadded input IDs")
         current = ids.tolist()
 
+    def clear(module, args, output):
+        nonlocal current
+        current = None
+
     @torch.no_grad()
     def inject(module, args, output):
+        nonlocal current
         if current is None:
             raise RuntimeError("decoder block invoked outside model forward")
+        batch_ids = current
+        current = None
         hidden = output[0] if isinstance(output, tuple) else output
+        expected_shape = (
+            (len(batch_ids), len(batch_ids[0])) if batch_ids else (0, hidden.shape[1])
+        )
         if (
             not isinstance(hidden, torch.Tensor)
             or hidden.ndim != 3
             or hidden.shape[-1] != head.in_features
-            or hidden.shape[:2] != (len(current), len(current[0]))
+            or hidden.shape[:2] != expected_shape
         ):
             raise ValueError("expected decoder block output [batch, length, hidden_size]")
-        if strength == 0:
+        if strength == 0 or not batch_ids:
             return output
         result = hidden.clone()
-        for i, ids in enumerate(current):
+        acc_dtype = torch.float64 if result.dtype == torch.float64 else torch.float32
+        for i, ids in enumerate(batch_ids):
             for j in range(memory.config.min_order - 1, len(ids)):
                 updates = memory.lookup(ids[max(0, j + 1 - memory.config.max_order) : j + 1])
                 if not updates:
                     continue
-                e = head.weight[list(updates)].detach().float()
+                e = head.weight[list(updates)].detach().to(acc_dtype)
                 w = e.new_tensor(list(updates.values()))
                 gram = e @ e.T
                 penalty = ridge * gram.diag().mean().clamp_min(1e-12)
                 delta = e.T @ torch.linalg.solve(
-                    gram + penalty * torch.eye(len(e), device=e.device), w
+                    gram + penalty * torch.eye(len(e), device=e.device, dtype=acc_dtype), w
                 )
-                result[i, j] += delta.to(result) * strength
+                scaled = (delta * float(strength)).to(device=result.device, dtype=acc_dtype)
+                updated = (result[i, j].to(acc_dtype) + scaled).to(result.dtype)
+                if bool(torch.isfinite(updated).all()):
+                    result[i, j] = updated
         return (result, *output[1:]) if isinstance(output, tuple) else result
 
     before = model.register_forward_pre_hook(pre, with_kwargs=True)
     after = layer.register_forward_hook(inject)
+    after_model = model.register_forward_hook(clear)
     try:
         yield model
     finally:
+        current = None
         before.remove()
         after.remove()
+        after_model.remove()
