@@ -216,6 +216,7 @@ def main():
 
         class LocalEncoder(MiniLMEncoder):
             name = args.encoder
+            revision = None
 
         encoder = LocalEncoder(local_files_only=True)
     else:
@@ -247,7 +248,7 @@ def main():
         "calibration_queries": len(cal[0]),
         "target_calibration_fpr": TARGET_FPR,
         "wrong_owner_denominator": "all positive queries, including rejections",
-        "encoder": MiniLMEncoder.fingerprint,
+        "encoder": encoder.fingerprint,
         "tokenizer": f"{MODEL}@{REVISION}",
         "torch": torch.__version__,
         "transformers": transformers.__version__,

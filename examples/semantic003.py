@@ -62,6 +62,7 @@ def main():
 
         class Local(MiniLMEncoder):
             name = args.encoder
+            revision = None
 
         encoder = Local(local_files_only=True)
     else:
@@ -101,8 +102,10 @@ def main():
         pad_token_id=tok.eos_token_id,
     )
     top = predicted[0, -1].item()
-    target = next(iter(memory.lookup(idx.token_ids[owner])))
-    print("registered", repr(tok.decode([target])), "model top-1", repr(tok.decode([top])))
+    update = memory.lookup(idx.token_ids[owner])
+    target = max(update, key=update.get, default=None)
+    correction = repr(tok.decode([target])) if target is not None else "(none)"
+    print("strongest correction", correction, "model top-1", repr(tok.decode([top])))
 
 
 if __name__ == "__main__":

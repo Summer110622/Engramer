@@ -368,3 +368,51 @@ Intel Xeon Platinum 8573C、Python 3.12、Transformers 4.57.6、SmolLM2-135M の
 | 保存ファイル | 2,662,472 バイト |
 
 学習時間には語彙ハッシュの計算、トークン化、集計、回帰、ゼロ係数の除去を含みます。パッケージの読み込み、トークナイザーの取得・初期化、データ生成、保存、推論は含みません。実行時間と削減率はデータの重複度、文脈長、環境に依存します。テストはローカルで小型 GPT-2 を構築するためモデルのダウンロードは不要です。
+
+### 広いコーパス・モデル出力のオンライン更新（保守的な設定）
+
+通常の `OnlineMemory.create()` と `update()` は従来互換です。広いコーパスや
+生成文を扱う場合は、短い接尾辞の衝突と自己強化に注意してください。外部の
+独立した検証器で確認できない生成文を記憶へ戻さないでください。
+
+```python
+with OnlineMemory.create_guarded("memory-safe", vocab_size=len(tokenizer),
+                                 tokenizer=tokenizer) as memory:
+    # candidate_documents は検証器へ渡す候補文書の token IDs。
+    accepted, rejected = memory.update_verified(
+        candidate_documents, verifier=validate_document
+    )
+    # validate_document は tuple[int, ...] を受け取り bool を返す利用者実装。
+    processor = memory.guarded_logits_processor(tokenizer=tokenizer)
+```
+
+初期設定は `min_order=4, max_order=5, min_count=2, strength=0.3`。
+`update_verified` は False の文書を取り込みませんが、検証器自体の正確性は保証しません。
+`min_count` は異なる文書数ではなく出現回数です。弱い強度でも自己強化は起こり得ます。
+既存の知識を失わないことや、未見文章の品質を保証する設定ではありません。
+大量の独立文書には `update_batched(sequences, batch_documents=256)` が使えます。
+各バッチは個別にコミットされるため、途中の失敗で前のバッチは取り消されません。
+SQLite のファイルは書き込み可能なローカルディスクに置き、書き手を一つにしてください。
+OnlineMemory は WAL を使用し、独立した読み手は更新中もコミット済みの行を参照できます。
+共有接続は直列化されます。接続の busy timeout は30秒です。旧DBを移行するときは
+全接続を閉じ、一貫したSQLiteバックアップを取得してからOnlineMemoryで開いてください。
+WALへの変更が失敗した場合はエラーを返します。稼働中のDB・WAL・SHMを個別コピー
+したり削除したりせず、SQLiteのbackup APIで一貫したコピーを作成してください。
+読み取り専用媒体へ配布する際は、書き込み可能なバックアップをDELETEジャーナルに変換してください。
+WALでもすべてのSQLITE_BUSYがなくなるわけではありません。SQLite 3.51.3以上または
+修正済み配布版の使用を推奨し、書き手・チェックポイントを並行実行しないでください。
+[SQLite WALの制約](https://sqlite.org/wal.html)・[バックアップAPI](https://sqlite.org/backup.html)。
+静的SSDエクスポートは同一ファイルシステム上のハードリンクで新規公開し、既存DBや
+残存サイドカーへの上書きを拒否します。置き換え用のスナップショットは別ディレクトリに保存してください。
+Google Drive/FUSE の書き込み動作は未検証です。
+
+MiniLMEncoder.fingerprint はインスタンスから参照します。既定の識別子は変わりませんが、
+独自サブクラスで以前誤って親の識別子を保存した索引は、元の正しいエンコーダと文書を使い
+再構築してください。識別子の書き換えで検証を回避しないでください。
+ローカルパスの識別子は内容のハッシュではありません。既存のSemanticGateは数字ラベル
+（No. 42など）の否定特徴の変更により判定が変わり得るため、該当する用途では再校正をご検討ください。
+
+チャットテンプレートを使う場合は `PromptIndex` / `SemanticIndex` の
+`logits_processor(..., texts=[question], require_explicit_texts=True)` を使い、
+質問文だけを渡してください。通常の接尾辞型プロセッサはテンプレート末尾で記憶に一致しない場合があります。
+語彙ハッシュをオブジェクトIDと語彙数だけでキャッシュしないでください。同じ語彙数でID対応が変更されても検出できなくなります。

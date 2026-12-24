@@ -251,7 +251,7 @@ class EngramAdapter:
         )
 
     def save_ssd_pretrained(self, directory: str | Path) -> None:
-        """Write an indexed SQLite memory for disk-backed generation."""
+        """Write a new indexed SQLite memory; refuse to replace existing files."""
         from .ssd import save_ssd
 
         save_ssd(self, directory)

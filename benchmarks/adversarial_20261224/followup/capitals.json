@@ -1,0 +1,200 @@
+{
+  "task": "Bilingual capital name requests, single bucket, retrieval only",
+  "conditions": "Test transfer to a new registry without numeric keys. No model generation.\n\nOne owner per country supplies the name of its present national capital. Only\nrequests answered directly by this name are in scope. Other properties,\nhistorical questions, alternatives and verification are negative controls.\nAll countries compete in one empty-number bucket. Both methods get the same\ncanonical prompts, aliases, negative prototypes, gate-fit data and calibration\nbudget. SemanticIndex also uses the two names for each country as soft entity\nterms, a common relation vocabulary, and its default ridge fit on the aliases.\nThere are no hard exclusion terms. This is a second in-domain fit, not a\nzero-shot application of the office gate. Units of wording diversity are\ntemplates, not country substitutions.",
+  "country_order": [
+    [
+      "Japan",
+      "日本"
+    ],
+    [
+      "Canada",
+      "カナダ"
+    ],
+    [
+      "France",
+      "フランス"
+    ],
+    [
+      "Germany",
+      "ドイツ"
+    ],
+    [
+      "Australia",
+      "オーストラリア"
+    ],
+    [
+      "Brazil",
+      "ブラジル"
+    ],
+    [
+      "Mexico",
+      "メキシコ"
+    ],
+    [
+      "Kenya",
+      "ケニア"
+    ],
+    [
+      "Norway",
+      "ノルウェー"
+    ],
+    [
+      "Austria",
+      "オーストリア"
+    ]
+  ],
+  "unknown_countries": [
+    [
+      "Denmark",
+      "デンマーク"
+    ],
+    [
+      "Hungary",
+      "ハンガリー"
+    ],
+    [
+      "Poland",
+      "ポーランド"
+    ],
+    [
+      "New Zealand",
+      "ニュージーランド"
+    ]
+  ],
+  "families": {
+    "positive": 12,
+    "same_country_negative": 16,
+    "unregistered": 4
+  },
+  "positive_prototypes": 30,
+  "negative_prototypes": 20,
+  "gate_fit_queries": 140,
+  "calibration_queries": 140,
+  "target_calibration_fpr": 0.05,
+  "wrong_owner_denominator": "all positive queries, including rejections",
+  "encoder": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2@e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+  "tokenizer": "HuggingFaceTB/SmolLM2-135M@93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "torch": "2.16.0+cpu",
+  "transformers": "5.27.1",
+  "script_sha256": "12c6b11b42c70922f74b7c8775b9be0b2798ceb1581e2b6b093e48c3957e58f8",
+  "methods": {
+    "v002_calibrated": {
+      "threshold": 0.48259642739219977,
+      "calibration": {
+        "positives": 60,
+        "correct": 39,
+        "owner_accuracy": 0.65,
+        "wrong": 0,
+        "wrong_owner_rate": 0.0,
+        "abstained": 21,
+        "same_country_negatives": 80,
+        "false_accepts": 4,
+        "same_country_fpr": 0.05,
+        "unregistered": 0,
+        "unregistered_false_accepts": 0,
+        "unregistered_fpr": null
+      },
+      "test": {
+        "positives": 120,
+        "correct": 40,
+        "owner_accuracy": 0.3333333333333333,
+        "wrong": 0,
+        "wrong_owner_rate": 0.0,
+        "abstained": 80,
+        "same_country_negatives": 160,
+        "false_accepts": 12,
+        "same_country_fpr": 0.075,
+        "unregistered": 16,
+        "unregistered_false_accepts": 0,
+        "unregistered_fpr": 0.0
+      },
+      "en": {
+        "positives": 60,
+        "correct": 14,
+        "owner_accuracy": 0.23333333333333334,
+        "wrong": 0,
+        "wrong_owner_rate": 0.0,
+        "abstained": 46,
+        "same_country_negatives": 80,
+        "false_accepts": 2,
+        "same_country_fpr": 0.025,
+        "unregistered": 8,
+        "unregistered_false_accepts": 0,
+        "unregistered_fpr": 0.0
+      },
+      "ja": {
+        "positives": 60,
+        "correct": 26,
+        "owner_accuracy": 0.43333333333333335,
+        "wrong": 0,
+        "wrong_owner_rate": 0.0,
+        "abstained": 34,
+        "same_country_negatives": 80,
+        "false_accepts": 10,
+        "same_country_fpr": 0.125,
+        "unregistered": 8,
+        "unregistered_false_accepts": 0,
+        "unregistered_fpr": 0.0
+      }
+    },
+    "v003_calibrated": {
+      "threshold": 0.525212242564556,
+      "calibration": {
+        "positives": 60,
+        "correct": 50,
+        "owner_accuracy": 0.8333333333333334,
+        "wrong": 0,
+        "wrong_owner_rate": 0.0,
+        "abstained": 10,
+        "same_country_negatives": 80,
+        "false_accepts": 4,
+        "same_country_fpr": 0.05,
+        "unregistered": 0,
+        "unregistered_false_accepts": 0,
+        "unregistered_fpr": null
+      },
+      "test": {
+        "positives": 120,
+        "correct": 60,
+        "owner_accuracy": 0.5,
+        "wrong": 0,
+        "wrong_owner_rate": 0.0,
+        "abstained": 60,
+        "same_country_negatives": 160,
+        "false_accepts": 13,
+        "same_country_fpr": 0.08125,
+        "unregistered": 16,
+        "unregistered_false_accepts": 3,
+        "unregistered_fpr": 0.1875
+      },
+      "en": {
+        "positives": 60,
+        "correct": 10,
+        "owner_accuracy": 0.16666666666666666,
+        "wrong": 0,
+        "wrong_owner_rate": 0.0,
+        "abstained": 50,
+        "same_country_negatives": 80,
+        "false_accepts": 0,
+        "same_country_fpr": 0.0,
+        "unregistered": 8,
+        "unregistered_false_accepts": 0,
+        "unregistered_fpr": 0.0
+      },
+      "ja": {
+        "positives": 60,
+        "correct": 50,
+        "owner_accuracy": 0.8333333333333334,
+        "wrong": 0,
+        "wrong_owner_rate": 0.0,
+        "abstained": 10,
+        "same_country_negatives": 80,
+        "false_accepts": 13,
+        "same_country_fpr": 0.1625,
+        "unregistered": 8,
+        "unregistered_false_accepts": 3,
+        "unregistered_fpr": 0.375
+      }
+    }
+  }
+}

@@ -311,6 +311,7 @@ def route(args):
 
         class Local(MiniLMEncoder):
             name = args.encoder
+            revision = None
 
         encoder = Local(local_files_only=True)
     else:

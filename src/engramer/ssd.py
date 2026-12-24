@@ -6,15 +6,44 @@ import json
 import os
 import sqlite3
 from dataclasses import asdict
+from functools import wraps
+from itertools import islice
 from operator import index
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from threading import RLock
 
 import numpy as np
 
 from .adapter import EngramAdapter, _Config, _vocab_hash
 
 _FILE = "engramer.sqlite3"
+_BUSY_TIMEOUT = 30
+
+
+def _require_wal(db):
+    """Enable WAL on a local writer; do not silently fall back to rollback journal."""
+    mode = db.execute("PRAGMA journal_mode=WAL").fetchone()[0]
+    if mode.lower() != "wal":
+        raise sqlite3.OperationalError("OnlineMemory requires SQLite WAL mode")
+
+
+def _reject_sidecars(file):
+    # A stale WAL or journal may belong to an earlier database at this path.
+    # Do not attach it to a newly created database.
+    for suffix in ("-wal", "-shm", "-journal"):
+        sidecar = Path(str(file) + suffix)
+        if sidecar.exists() or sidecar.is_symlink():
+            raise FileExistsError(f"existing SQLite sidecar: {sidecar}")
+
+
+def _serialized(method):
+    """Serialize use of this object's SQLite connection, including closing."""
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapped
 
 
 def _key(ids):
@@ -24,6 +53,10 @@ def _key(ids):
 def save_ssd(adapter, directory):
     path = Path(directory)
     path.mkdir(parents=True, exist_ok=True)
+    target = path / _FILE
+    if target.exists() or target.is_symlink():
+        raise FileExistsError(f"SQLite memory already exists: {target}")
+    _reject_sidecars(target)
     with NamedTemporaryFile(dir=path, delete=False) as temporary:
         tmp = temporary.name
     try:
@@ -51,20 +84,29 @@ def save_ssd(adapter, directory):
                 db.executemany("INSERT INTO memory VALUES (?, ?, ?)", rows())
         finally:
             db.close()
-        os.replace(tmp, path / _FILE)
+        # Publish atomically without replacing a live database or its WAL.
+        # Both names reside on the same local filesystem.
+        os.link(tmp, target)
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
 
 
 class SSDMemory:
-    """Local read-only memory; one connection per worker, close when finished."""
+    """Local read-only memory with serialized access to a shared connection.
+
+    Independent connections per worker remain preferable for parallel reads.
+    Close only after workers finish.
+    """
 
     def __init__(self, directory, *, tokenizer=None, cache_mib=8):
         if type(cache_mib) is not int or cache_mib < 1:
             raise ValueError("cache_mib must be a positive integer")
         path = (Path(directory) / _FILE).resolve()
-        self._db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+        self._lock = RLock()
+        self._db = sqlite3.connect(
+            path.as_uri() + "?mode=ro", uri=True, check_same_thread=False, timeout=_BUSY_TIMEOUT
+        )
         try:
             self._db.execute(f"PRAGMA cache_size={-1024 * cache_mib}")
             self._db.execute("PRAGMA mmap_size=0")
@@ -86,6 +128,7 @@ class SSDMemory:
     def from_pretrained(cls, directory, **kwargs):
         return cls(directory, **kwargs)
 
+    @_serialized
     def lookup(self, ids):
         suffix = tuple(map(index, ids[-self.config.max_order :]))
         for order in range(len(suffix), self.config.min_order - 1, -1):
@@ -107,6 +150,7 @@ class SSDMemory:
                 return dict(zip(tokens.tolist(), weights.tolist()))
         return {}
 
+    @_serialized
     def close(self):
         self._db.close()
 
@@ -121,7 +165,8 @@ class OnlineMemory(SSDMemory):
     """Incremental uniform-reference L1 fit on SQLite, with exact count accumulation.
 
     Each update consumes complete independent documents. Changes become visible
-    atomically on commit. Use one writer per database and separate read connections.
+    atomically on commit. Use one WAL-mode writer per local database and separate
+    read connections. Open a legacy writer without other connections to migrate.
     """
 
     @classmethod
@@ -151,10 +196,12 @@ class OnlineMemory(SSDMemory):
         path.mkdir(parents=True, exist_ok=True)
         file = path / _FILE
         # Exclusive creation: never overwrite a previously trained memory.
+        _reject_sidecars(file)
         with file.open("xb"):
             pass
-        db = sqlite3.connect(file)
+        db = sqlite3.connect(file, timeout=_BUSY_TIMEOUT)
         try:
+            _require_wal(db)
             with db:
                 db.execute(
                     "CREATE TABLE memory (key BLOB PRIMARY KEY, tokens BLOB NOT NULL, weights BLOB NOT NULL) WITHOUT ROWID"
@@ -168,20 +215,72 @@ class OnlineMemory(SSDMemory):
             db.close()
         return cls(directory, cache_mib=cache_mib)
 
+    @classmethod
+    def create_guarded(cls, directory, *, vocab_size, tokenizer=None, cache_mib=8, l1=0.05):
+        """Opt-in conservative defaults for broad corpora, not a quality guarantee.
+
+        Use guarded_logits_processor and verified updates for model-written data.
+        Existing create() defaults are unchanged for compatibility.
+        """
+        return cls.create(directory, vocab_size=vocab_size, tokenizer=tokenizer,
+                          cache_mib=cache_mib, l1=l1, min_order=4, max_order=5,
+                          min_count=2)
+
+    def guarded_logits_processor(self, *, tokenizer=None, strength=0.3):
+        """Conservative logit strength; does not validate facts or prevent feedback alone."""
+        if not 0 <= strength <= 0.3:
+            raise ValueError("guarded strength must be in [0, 0.3]")
+        return self.logits_processor(strength=strength, tokenizer=tokenizer)
+
+    def update_verified(self, sequences, *, verifier):
+        """Apply only documents approved by a caller-provided independent verifier.
+
+        The verifier receives a tuple of token IDs and must return bool or np.bool_.
+        A failing verifier raises before any update; False documents are rejected.
+        Returns (accepted, rejected). The verifier is not supplied by Engramer.
+        """
+        if not callable(verifier):
+            raise TypeError("an independent verifier is required")
+        approved, rejected = [], 0
+        for sequence in sequences:
+            document = tuple(sequence)
+            decision = verifier(document)
+            if not isinstance(decision, (bool, np.bool_)):
+                raise TypeError("verifier must return a boolean")
+            if decision:
+                approved.append(document)
+            else:
+                rejected += 1
+        if approved:
+            self.update(approved)
+        return len(approved), rejected
+
+    def update_batched(self, sequences, *, batch_documents=256):
+        """Bound temporary counting memory. Each chunk commits independently."""
+        if type(batch_documents) is not int or batch_documents < 1:
+            raise ValueError("batch_documents must be a positive integer")
+        iterator = iter(sequences)
+        while batch := list(islice(iterator, batch_documents)):
+            self.update(batch)
+        return self
+
     def __init__(self, directory, *, tokenizer=None, cache_mib=8):
         super().__init__(directory, tokenizer=tokenizer, cache_mib=cache_mib)
         self.close()
         self._db = sqlite3.connect(
-            (Path(directory) / _FILE).resolve().as_uri() + "?mode=rw", uri=True
+            (Path(directory) / _FILE).resolve().as_uri() + "?mode=rw",
+            uri=True, check_same_thread=False, timeout=_BUSY_TIMEOUT
         )
         try:
             self._db.execute(f"PRAGMA cache_size={-1024 * cache_mib}")
             self._db.execute("PRAGMA trusted_schema=OFF")
             self._db.execute("SELECT count FROM counts LIMIT 1")
+            _require_wal(self._db)
         except BaseException:
             self.close()
             raise
 
+    @_serialized
     def update(self, sequences):
         """Accumulate counts and refit only affected suffixes; no replay corpus required."""
         from ._fit import count_transitions, fit_logits

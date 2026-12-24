@@ -176,8 +176,24 @@ objective, and commits atomically. It is equivalent to a batch fit of accumulate
 documents (up to numerical precision). Updates do not cross document boundaries;
 there is no deletion/forgetting or residual-LM online mode yet. Use one writer
 and separate connections per reader/worker; reopen readers to refresh metadata.
-A chunk's counts live in RAM during update, so use bounded chunks. Do not share
-an active database file without a consistent SQLite backup. SSDMemory supports
+OnlineMemory uses WAL on a local, writable filesystem, with a 30-second SQLite
+busy timeout. Independent readers see committed rows during a writer's
+transaction; shared connections still serialize access. To migrate a legacy
+rollback-journal database, close all connections, take a consistent SQLite
+backup, then open it with OnlineMemory. WAL is required; migration errors are
+reported rather than silently falling back. To distribute a live database,
+use SQLite's backup API, not a copy of the database and its changing sidecars.
+For a portable offline copy, stop all writers/readers and use a clean
+checkpoint/close or a consistent SQLite backup. Do not remove live WAL/SHM
+files. For read-only media, convert an offline backup to DELETE journal mode
+while it is still writable. WAL does not eliminate every SQLITE_BUSY condition.
+Use an up-to-date SQLite (3.51.3 or later, or a patched distribution) and do
+not run concurrent writers or checkpoints; see the
+[SQLite WAL limitations](https://sqlite.org/wal.html) and
+[backup API](https://sqlite.org/backup.html). Static export writes a new database using an atomic hard link on the
+same filesystem; it now rejects an existing database or stale sidecars instead
+of replacing them. Use a fresh directory for a replacement snapshot.
+A chunk's counts live in RAM during update, so use bounded chunks. SSDMemory supports
 generation and PromptIndex routing, not direct PEFT export.
 
 ### Experimental intermediate-layer insertion
@@ -280,7 +296,13 @@ print(tok.decode(out[0, -1:]))  # green
 
 Create a new processor for each input batch. For a chat prompt, pass `texts=[question]` to the processor so matching uses only the current question. Supply one string per batch item. The original input IDs still go to the causal model. An ambiguous or rejected query gets no correction. Combining this processor with the ordinary suffix processor can double the effect or defeat rejection.
 
-The default [multilingual MiniLM encoder](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2) requires a separate download of about 470 MB. It runs locally and accepts up to 128 encoder tokens per normalized question. You can supply a callable that maps a list of strings to a 2D NumPy embedding matrix. Use the same encoder and tokenizer when reloading. A custom encoder may expose a stable `fingerprint` string to validate its identity.
+The default [multilingual MiniLM encoder](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2) requires a separate download of about 470 MB. It runs locally and accepts up to 128 encoder tokens per normalized question. You can supply a callable that maps a list of strings to a 2D NumPy embedding matrix. Use the same encoder and tokenizer when reloading. A custom encoder may expose a stable `fingerprint` string to validate its identity. Read `MiniLMEncoder.fingerprint` through an instance, not the class; the default
+identifier is unchanged. Custom subclasses now derive the identifier from
+their own name and revision. Rebuild indexes saved with an incorrectly
+inherited identifier using the original verified encoder and source examples;
+do not bypass the identity check by relabeling an index. A custom encoder can
+expose its own fingerprint string (including via a subclass attribute).
+Local paths with revision=None are not content hashes.
 
 ```python
 memory = EngramAdapter.from_pretrained("./memory", tokenizer=tok)
@@ -367,3 +389,33 @@ The [paper](paper/README.md) by **Okamoto hiroki** and the [reproduction guide](
 - **LoRA export.** Rank-8 calibration on all 64 original prompts yielded 52.1% replay accuracy and changed 99.4% of top predictions on an unrelated 2,048-token sample. The direct lookup and a simple modal count control both achieved 100% replay.
 
 Run the offline tests with `python -m pip install -e '.[test]'` followed by `python -m pytest -q`. The benchmark environment pins separate dependencies and model revisions.
+
+### Conservative online memory for broad corpora
+
+The existing numerical fitting defaults remain compatible; storage now uses WAL.
+For broad-corpus experiments, `OnlineMemory.create_guarded(...)` uses
+`min_order=4, max_order=5, min_count=2`; `guarded_logits_processor()` limits
+strength to 0.3 by default (and rejects greater values). These controls are not a
+quality guarantee.
+
+Do not feed unverified model output back into memory: it can make the model
+repeat its earlier samples. `update_verified(sequences, verifier=...)` accepts
+only documents approved by a caller-supplied independent verifier. The verifier
+receives a tuple of token IDs and must return a boolean; the method returns
+`(accepted, rejected)`. No independent verifier is provided by Engramer, and
+lower strength alone does not prevent feedback.
+`min_count` counts occurrences, not unique documents. For large streams,
+`update_batched(sequences, batch_documents=256)` limits per-chunk counting
+memory and commits chunks individually; earlier chunks are not rolled back
+after a subsequent failure.
+
+For chat templates, use a prompt/semantic index with
+`texts=[query]` and `require_explicit_texts=True`, not a decoded entire
+conversation. The suffix-only processor may miss a memory at the assistant
+prefix. Prefer one local SQLite writer and independent readers; shared
+connections serialize access. WAL requires local shared-memory support; Google Drive/FUSE reliability is
+not established. The updated negation feature distinguishes numeric labels
+such as No. 42 from negation; previously fitted semantic gates may need
+recalibration on affected queries.
+Avoid identity/length-only vocabulary hash caches: same-size remapping can
+invalidate the memory without changing either value.
