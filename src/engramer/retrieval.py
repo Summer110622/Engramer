@@ -39,7 +39,9 @@ class MiniLMEncoder:
 
     name = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     revision = "e8f8c211226b894fcb81acc59f3b34ba3efd5f42"
-    fingerprint = f"{name}@{revision}"
+    @property
+    def fingerprint(self):
+        return f"{self.name}@{self.revision}"
 
     def __init__(self, device="cpu", *, local_files_only=False):
         from transformers import AutoModel, AutoTokenizer
@@ -210,6 +212,7 @@ class PromptIndex:
         margin=0.05,
         gate=None,
         answer_ids=None,
+        require_explicit_texts=False,
     ):
         """Bind to one input batch, correcting only the first token by default.
 
@@ -220,6 +223,8 @@ class PromptIndex:
         Only positive, memory-supported steps on a matching path are biased.
         Divergence, a missing step or the end of the path stops correction.
         Rebind after updates to the memory, index or answer paths.
+        For chat templates, pass the actual user query in texts and set
+        require_explicit_texts=True to prevent accidentally routing decoded chat.
         """
         from .generation import ContinuationLogitsProcessor, PromptLogitsProcessor
 
@@ -232,6 +237,8 @@ class PromptIndex:
         if input_ids.ndim != 2 or not input_ids.numel():
             raise ValueError("expected a nonempty [batch, length] input_ids tensor")
         if texts is None:
+            if require_explicit_texts:
+                raise ValueError("pass explicit query texts (without the chat template)")
             texts = tokenizer.batch_decode(input_ids, skip_special_tokens=True)
         if isinstance(texts, str) or len(texts) != len(input_ids):
             raise ValueError("supply one query text per prompt")

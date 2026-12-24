@@ -58,6 +58,13 @@ def _contains(text, terms):
     return bool(terms and _pattern(terms).search(text))
 
 
+def _negation_feature(text):
+    # "No. 42" / "No: 42" are numbering abbreviations, not negation.
+    # Keep unpunctuated "no 42 ..." conservative because it is ambiguous.
+    normalized = re.sub(r"(?<![a-z])no[.:]\s*(?=\d)", "number ", _normalize(text))
+    return _contains(normalized, _NEGATION)
+
+
 @dataclass(frozen=True)
 class Scope:
     """Domain terms for the expected subject, property and namespace.
@@ -269,6 +276,7 @@ class SemanticIndex(PromptIndex):
         """Return eligible owner and semantic gate features. A veto cannot be overridden."""
         if isinstance(texts, str):
             raise TypeError("pass a sequence of questions")
+        texts = list(texts)
         queries = [_split(t) for t in texts]
         unique = list(dict.fromkeys(w for key, w in queries if key in self._buckets and w))
         if not unique:
@@ -277,7 +285,7 @@ class SemanticIndex(PromptIndex):
         projected = self.projection(raw) if self.projection is not None else raw
         encoded = dict(zip(unique, zip(raw, projected)))
         result = []
-        for key, words in queries:
+        for original, (key, words) in zip(texts, queries, strict=True):
             rows = self._buckets.get(key)
             if not rows or not words:
                 result.append((None, None))
@@ -320,7 +328,7 @@ class SemanticIndex(PromptIndex):
                 overlap,
                 float(np.var(scores[mine])),
                 *scope.features(words),
-                float(_contains(words, _NEGATION)),
+                float(_negation_feature(original)),
                 float(bool(neg.size)),
             ]
             result.append((owner, features))

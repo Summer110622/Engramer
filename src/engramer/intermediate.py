@@ -35,7 +35,9 @@ def intermediate_memory(model, memory, layer, *, strength=1.0, ridge=0.1):
         if (
             ids is None
             or ids.ndim != 2
-            or kwargs.get("use_cache", model.config.use_cache) is not False
+            or (kwargs["use_cache"] if "use_cache" in kwargs else
+                getattr(model.config, "use_cache",
+                        getattr(getattr(model.config, "text_config", None), "use_cache", None))) is not False
             or kwargs.get("past_key_values") is not None
         ):
             raise ValueError(

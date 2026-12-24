@@ -31,7 +31,7 @@ def main():
     calibration = None
     if args.prompts is not None:
         lines = args.prompts.read_text(encoding="utf-8").splitlines()
-        calibration = [tokenizer.encode(line) for line in lines if line.strip()]
+        calibration = [tokenizer.encode(line, add_special_tokens=False) for line in lines if line.strip()]
 
     model = AutoModelForCausalLM.from_pretrained(args.model, use_safetensors=True)
     model.to(args.device).eval()
