@@ -167,6 +167,7 @@ def main():
 
         class LocalMiniLM(MiniLMEncoder):
             name = args.encoder
+            revision = None
 
         encoder = LocalMiniLM(local_files_only=True)
     else:

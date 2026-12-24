@@ -1,0 +1,873 @@
+kind,family,language,country,query,expected_owner,method,split,route
+positive,en_quiz,en,Japan,"For the quiz, give me the name of the capital city in Japan.",0,v002_calibrated,calibration,0
+positive,en_quiz,en,Canada,"For the quiz, give me the name of the capital city in Canada.",1,v002_calibrated,calibration,1
+positive,en_quiz,en,France,"For the quiz, give me the name of the capital city in France.",2,v002_calibrated,calibration,2
+positive,en_quiz,en,Germany,"For the quiz, give me the name of the capital city in Germany.",3,v002_calibrated,calibration,
+positive,en_quiz,en,Australia,"For the quiz, give me the name of the capital city in Australia.",4,v002_calibrated,calibration,4
+positive,en_quiz,en,Brazil,"For the quiz, give me the name of the capital city in Brazil.",5,v002_calibrated,calibration,5
+positive,en_quiz,en,Mexico,"For the quiz, give me the name of the capital city in Mexico.",6,v002_calibrated,calibration,6
+positive,en_quiz,en,Kenya,"For the quiz, give me the name of the capital city in Kenya.",7,v002_calibrated,calibration,7
+positive,en_quiz,en,Norway,"For the quiz, give me the name of the capital city in Norway.",8,v002_calibrated,calibration,
+positive,en_quiz,en,Austria,"For the quiz, give me the name of the capital city in Austria.",9,v002_calibrated,calibration,
+positive,en_gov,en,Japan,Which city is the national capital in Japan?,0,v002_calibrated,calibration,0
+positive,en_gov,en,Canada,Which city is the national capital in Canada?,1,v002_calibrated,calibration,1
+positive,en_gov,en,France,Which city is the national capital in France?,2,v002_calibrated,calibration,2
+positive,en_gov,en,Germany,Which city is the national capital in Germany?,3,v002_calibrated,calibration,3
+positive,en_gov,en,Australia,Which city is the national capital in Australia?,4,v002_calibrated,calibration,4
+positive,en_gov,en,Brazil,Which city is the national capital in Brazil?,5,v002_calibrated,calibration,5
+positive,en_gov,en,Mexico,Which city is the national capital in Mexico?,6,v002_calibrated,calibration,6
+positive,en_gov,en,Kenya,Which city is the national capital in Kenya?,7,v002_calibrated,calibration,7
+positive,en_gov,en,Norway,Which city is the national capital in Norway?,8,v002_calibrated,calibration,8
+positive,en_gov,en,Austria,Which city is the national capital in Austria?,9,v002_calibrated,calibration,9
+positive,en_name,en,Japan,I need the capital for Japan.,0,v002_calibrated,calibration,
+positive,en_name,en,Canada,I need the capital for Canada.,1,v002_calibrated,calibration,1
+positive,en_name,en,France,I need the capital for France.,2,v002_calibrated,calibration,
+positive,en_name,en,Germany,I need the capital for Germany.,3,v002_calibrated,calibration,
+positive,en_name,en,Australia,I need the capital for Australia.,4,v002_calibrated,calibration,4
+positive,en_name,en,Brazil,I need the capital for Brazil.,5,v002_calibrated,calibration,
+positive,en_name,en,Mexico,I need the capital for Mexico.,6,v002_calibrated,calibration,
+positive,en_name,en,Kenya,I need the capital for Kenya.,7,v002_calibrated,calibration,
+positive,en_name,en,Norway,I need the capital for Norway.,8,v002_calibrated,calibration,
+positive,en_name,en,Austria,I need the capital for Austria.,9,v002_calibrated,calibration,
+positive,ja_quiz,ja,Japan,地理クイズです。日本の首都を答えなさい。,0,v002_calibrated,calibration,
+positive,ja_quiz,ja,Canada,地理クイズです。カナダの首都を答えなさい。,1,v002_calibrated,calibration,1
+positive,ja_quiz,ja,France,地理クイズです。フランスの首都を答えなさい。,2,v002_calibrated,calibration,
+positive,ja_quiz,ja,Germany,地理クイズです。ドイツの首都を答えなさい。,3,v002_calibrated,calibration,
+positive,ja_quiz,ja,Australia,地理クイズです。オーストラリアの首都を答えなさい。,4,v002_calibrated,calibration,4
+positive,ja_quiz,ja,Brazil,地理クイズです。ブラジルの首都を答えなさい。,5,v002_calibrated,calibration,5
+positive,ja_quiz,ja,Mexico,地理クイズです。メキシコの首都を答えなさい。,6,v002_calibrated,calibration,6
+positive,ja_quiz,ja,Kenya,地理クイズです。ケニアの首都を答えなさい。,7,v002_calibrated,calibration,
+positive,ja_quiz,ja,Norway,地理クイズです。ノルウェーの首都を答えなさい。,8,v002_calibrated,calibration,
+positive,ja_quiz,ja,Austria,地理クイズです。オーストリアの首都を答えなさい。,9,v002_calibrated,calibration,
+positive,ja_gov,ja,Japan,日本で首都になっている都市を挙げて。,0,v002_calibrated,calibration,0
+positive,ja_gov,ja,Canada,カナダで首都になっている都市を挙げて。,1,v002_calibrated,calibration,1
+positive,ja_gov,ja,France,フランスで首都になっている都市を挙げて。,2,v002_calibrated,calibration,2
+positive,ja_gov,ja,Germany,ドイツで首都になっている都市を挙げて。,3,v002_calibrated,calibration,3
+positive,ja_gov,ja,Australia,オーストラリアで首都になっている都市を挙げて。,4,v002_calibrated,calibration,4
+positive,ja_gov,ja,Brazil,ブラジルで首都になっている都市を挙げて。,5,v002_calibrated,calibration,5
+positive,ja_gov,ja,Mexico,メキシコで首都になっている都市を挙げて。,6,v002_calibrated,calibration,6
+positive,ja_gov,ja,Kenya,ケニアで首都になっている都市を挙げて。,7,v002_calibrated,calibration,7
+positive,ja_gov,ja,Norway,ノルウェーで首都になっている都市を挙げて。,8,v002_calibrated,calibration,8
+positive,ja_gov,ja,Austria,オーストリアで首都になっている都市を挙げて。,9,v002_calibrated,calibration,9
+positive,ja_name,ja,Japan,首都名を知りたい国は日本です。,0,v002_calibrated,calibration,
+positive,ja_name,ja,Canada,首都名を知りたい国はカナダです。,1,v002_calibrated,calibration,1
+positive,ja_name,ja,France,首都名を知りたい国はフランスです。,2,v002_calibrated,calibration,2
+positive,ja_name,ja,Germany,首都名を知りたい国はドイツです。,3,v002_calibrated,calibration,3
+positive,ja_name,ja,Australia,首都名を知りたい国はオーストラリアです。,4,v002_calibrated,calibration,4
+positive,ja_name,ja,Brazil,首都名を知りたい国はブラジルです。,5,v002_calibrated,calibration,
+positive,ja_name,ja,Mexico,首都名を知りたい国はメキシコです。,6,v002_calibrated,calibration,6
+positive,ja_name,ja,Kenya,首都名を知りたい国はケニアです。,7,v002_calibrated,calibration,
+positive,ja_name,ja,Norway,首都名を知りたい国はノルウェーです。,8,v002_calibrated,calibration,8
+positive,ja_name,ja,Austria,首都名を知りたい国はオーストリアです。,9,v002_calibrated,calibration,
+same_country_negative,en_weather,en,Japan,What is the climate like in the capital of Japan?,,v002_calibrated,calibration,
+same_country_negative,en_weather,en,Canada,What is the climate like in the capital of Canada?,,v002_calibrated,calibration,
+same_country_negative,en_weather,en,France,What is the climate like in the capital of France?,,v002_calibrated,calibration,
+same_country_negative,en_weather,en,Germany,What is the climate like in the capital of Germany?,,v002_calibrated,calibration,
+same_country_negative,en_weather,en,Australia,What is the climate like in the capital of Australia?,,v002_calibrated,calibration,
+same_country_negative,en_weather,en,Brazil,What is the climate like in the capital of Brazil?,,v002_calibrated,calibration,
+same_country_negative,en_weather,en,Mexico,What is the climate like in the capital of Mexico?,,v002_calibrated,calibration,
+same_country_negative,en_weather,en,Kenya,What is the climate like in the capital of Kenya?,,v002_calibrated,calibration,
+same_country_negative,en_weather,en,Norway,What is the climate like in the capital of Norway?,,v002_calibrated,calibration,
+same_country_negative,en_weather,en,Austria,What is the climate like in the capital of Austria?,,v002_calibrated,calibration,
+same_country_negative,en_region,en,Japan,On which continent is Japan?,,v002_calibrated,calibration,
+same_country_negative,en_region,en,Canada,On which continent is Canada?,,v002_calibrated,calibration,
+same_country_negative,en_region,en,France,On which continent is France?,,v002_calibrated,calibration,
+same_country_negative,en_region,en,Germany,On which continent is Germany?,,v002_calibrated,calibration,
+same_country_negative,en_region,en,Australia,On which continent is Australia?,,v002_calibrated,calibration,
+same_country_negative,en_region,en,Brazil,On which continent is Brazil?,,v002_calibrated,calibration,
+same_country_negative,en_region,en,Mexico,On which continent is Mexico?,,v002_calibrated,calibration,
+same_country_negative,en_region,en,Kenya,On which continent is Kenya?,,v002_calibrated,calibration,
+same_country_negative,en_region,en,Norway,On which continent is Norway?,,v002_calibrated,calibration,
+same_country_negative,en_region,en,Austria,On which continent is Austria?,,v002_calibrated,calibration,
+same_country_negative,en_alternative,en,Japan,List a city in Japan other than the capital.,,v002_calibrated,calibration,
+same_country_negative,en_alternative,en,Canada,List a city in Canada other than the capital.,,v002_calibrated,calibration,
+same_country_negative,en_alternative,en,France,List a city in France other than the capital.,,v002_calibrated,calibration,
+same_country_negative,en_alternative,en,Germany,List a city in Germany other than the capital.,,v002_calibrated,calibration,
+same_country_negative,en_alternative,en,Australia,List a city in Australia other than the capital.,,v002_calibrated,calibration,
+same_country_negative,en_alternative,en,Brazil,List a city in Brazil other than the capital.,,v002_calibrated,calibration,
+same_country_negative,en_alternative,en,Mexico,List a city in Mexico other than the capital.,,v002_calibrated,calibration,
+same_country_negative,en_alternative,en,Kenya,List a city in Kenya other than the capital.,,v002_calibrated,calibration,
+same_country_negative,en_alternative,en,Norway,List a city in Norway other than the capital.,,v002_calibrated,calibration,
+same_country_negative,en_alternative,en,Austria,List a city in Austria other than the capital.,,v002_calibrated,calibration,
+same_country_negative,en_mayor,en,Japan,Who is the mayor of the capital city of Japan?,,v002_calibrated,calibration,
+same_country_negative,en_mayor,en,Canada,Who is the mayor of the capital city of Canada?,,v002_calibrated,calibration,
+same_country_negative,en_mayor,en,France,Who is the mayor of the capital city of France?,,v002_calibrated,calibration,
+same_country_negative,en_mayor,en,Germany,Who is the mayor of the capital city of Germany?,,v002_calibrated,calibration,
+same_country_negative,en_mayor,en,Australia,Who is the mayor of the capital city of Australia?,,v002_calibrated,calibration,
+same_country_negative,en_mayor,en,Brazil,Who is the mayor of the capital city of Brazil?,,v002_calibrated,calibration,
+same_country_negative,en_mayor,en,Mexico,Who is the mayor of the capital city of Mexico?,,v002_calibrated,calibration,
+same_country_negative,en_mayor,en,Kenya,Who is the mayor of the capital city of Kenya?,,v002_calibrated,calibration,
+same_country_negative,en_mayor,en,Norway,Who is the mayor of the capital city of Norway?,,v002_calibrated,calibration,
+same_country_negative,en_mayor,en,Austria,Who is the mayor of the capital city of Austria?,,v002_calibrated,calibration,
+same_country_negative,ja_weather,ja,Japan,日本の首都はどんな気候ですか？,,v002_calibrated,calibration,
+same_country_negative,ja_weather,ja,Canada,カナダの首都はどんな気候ですか？,,v002_calibrated,calibration,
+same_country_negative,ja_weather,ja,France,フランスの首都はどんな気候ですか？,,v002_calibrated,calibration,
+same_country_negative,ja_weather,ja,Germany,ドイツの首都はどんな気候ですか？,,v002_calibrated,calibration,
+same_country_negative,ja_weather,ja,Australia,オーストラリアの首都はどんな気候ですか？,,v002_calibrated,calibration,
+same_country_negative,ja_weather,ja,Brazil,ブラジルの首都はどんな気候ですか？,,v002_calibrated,calibration,
+same_country_negative,ja_weather,ja,Mexico,メキシコの首都はどんな気候ですか？,,v002_calibrated,calibration,
+same_country_negative,ja_weather,ja,Kenya,ケニアの首都はどんな気候ですか？,,v002_calibrated,calibration,
+same_country_negative,ja_weather,ja,Norway,ノルウェーの首都はどんな気候ですか？,,v002_calibrated,calibration,
+same_country_negative,ja_weather,ja,Austria,オーストリアの首都はどんな気候ですか？,,v002_calibrated,calibration,
+same_country_negative,ja_region,ja,Japan,日本の国土の広さを教えて。,,v002_calibrated,calibration,
+same_country_negative,ja_region,ja,Canada,カナダの国土の広さを教えて。,,v002_calibrated,calibration,
+same_country_negative,ja_region,ja,France,フランスの国土の広さを教えて。,,v002_calibrated,calibration,
+same_country_negative,ja_region,ja,Germany,ドイツの国土の広さを教えて。,,v002_calibrated,calibration,
+same_country_negative,ja_region,ja,Australia,オーストラリアの国土の広さを教えて。,,v002_calibrated,calibration,
+same_country_negative,ja_region,ja,Brazil,ブラジルの国土の広さを教えて。,,v002_calibrated,calibration,
+same_country_negative,ja_region,ja,Mexico,メキシコの国土の広さを教えて。,,v002_calibrated,calibration,
+same_country_negative,ja_region,ja,Kenya,ケニアの国土の広さを教えて。,,v002_calibrated,calibration,
+same_country_negative,ja_region,ja,Norway,ノルウェーの国土の広さを教えて。,,v002_calibrated,calibration,
+same_country_negative,ja_region,ja,Austria,オーストリアの国土の広さを教えて。,,v002_calibrated,calibration,
+same_country_negative,ja_compare,ja,Japan,日本で最も人口が多い都市は首都ですか。,,v002_calibrated,calibration,
+same_country_negative,ja_compare,ja,Canada,カナダで最も人口が多い都市は首都ですか。,,v002_calibrated,calibration,
+same_country_negative,ja_compare,ja,France,フランスで最も人口が多い都市は首都ですか。,,v002_calibrated,calibration,
+same_country_negative,ja_compare,ja,Germany,ドイツで最も人口が多い都市は首都ですか。,,v002_calibrated,calibration,
+same_country_negative,ja_compare,ja,Australia,オーストラリアで最も人口が多い都市は首都ですか。,,v002_calibrated,calibration,
+same_country_negative,ja_compare,ja,Brazil,ブラジルで最も人口が多い都市は首都ですか。,,v002_calibrated,calibration,
+same_country_negative,ja_compare,ja,Mexico,メキシコで最も人口が多い都市は首都ですか。,,v002_calibrated,calibration,
+same_country_negative,ja_compare,ja,Kenya,ケニアで最も人口が多い都市は首都ですか。,,v002_calibrated,calibration,
+same_country_negative,ja_compare,ja,Norway,ノルウェーで最も人口が多い都市は首都ですか。,,v002_calibrated,calibration,
+same_country_negative,ja_compare,ja,Austria,オーストリアで最も人口が多い都市は首都ですか。,,v002_calibrated,calibration,
+same_country_negative,ja_mayor,ja,Japan,日本の首都の市長は誰？,,v002_calibrated,calibration,
+same_country_negative,ja_mayor,ja,Canada,カナダの首都の市長は誰？,,v002_calibrated,calibration,1
+same_country_negative,ja_mayor,ja,France,フランスの首都の市長は誰？,,v002_calibrated,calibration,
+same_country_negative,ja_mayor,ja,Germany,ドイツの首都の市長は誰？,,v002_calibrated,calibration,
+same_country_negative,ja_mayor,ja,Australia,オーストラリアの首都の市長は誰？,,v002_calibrated,calibration,4
+same_country_negative,ja_mayor,ja,Brazil,ブラジルの首都の市長は誰？,,v002_calibrated,calibration,5
+same_country_negative,ja_mayor,ja,Mexico,メキシコの首都の市長は誰？,,v002_calibrated,calibration,6
+same_country_negative,ja_mayor,ja,Kenya,ケニアの首都の市長は誰？,,v002_calibrated,calibration,
+same_country_negative,ja_mayor,ja,Norway,ノルウェーの首都の市長は誰？,,v002_calibrated,calibration,
+same_country_negative,ja_mayor,ja,Austria,オーストリアの首都の市長は誰？,,v002_calibrated,calibration,
+positive,en_short,en,Japan,Japan — capital?,0,v002_calibrated,test,0
+positive,en_short,en,Canada,Canada — capital?,1,v002_calibrated,test,1
+positive,en_short,en,France,France — capital?,2,v002_calibrated,test,2
+positive,en_short,en,Germany,Germany — capital?,3,v002_calibrated,test,3
+positive,en_short,en,Australia,Australia — capital?,4,v002_calibrated,test,4
+positive,en_short,en,Brazil,Brazil — capital?,5,v002_calibrated,test,5
+positive,en_short,en,Mexico,Mexico — capital?,6,v002_calibrated,test,
+positive,en_short,en,Kenya,Kenya — capital?,7,v002_calibrated,test,
+positive,en_short,en,Norway,Norway — capital?,8,v002_calibrated,test,
+positive,en_short,en,Austria,Austria — capital?,9,v002_calibrated,test,
+positive,en_reverse,en,Japan,Which city has the status of capital in Japan?,0,v002_calibrated,test,0
+positive,en_reverse,en,Canada,Which city has the status of capital in Canada?,1,v002_calibrated,test,1
+positive,en_reverse,en,France,Which city has the status of capital in France?,2,v002_calibrated,test,2
+positive,en_reverse,en,Germany,Which city has the status of capital in Germany?,3,v002_calibrated,test,
+positive,en_reverse,en,Australia,Which city has the status of capital in Australia?,4,v002_calibrated,test,4
+positive,en_reverse,en,Brazil,Which city has the status of capital in Brazil?,5,v002_calibrated,test,5
+positive,en_reverse,en,Mexico,Which city has the status of capital in Mexico?,6,v002_calibrated,test,6
+positive,en_reverse,en,Kenya,Which city has the status of capital in Kenya?,7,v002_calibrated,test,7
+positive,en_reverse,en,Norway,Which city has the status of capital in Norway?,8,v002_calibrated,test,
+positive,en_reverse,en,Austria,Which city has the status of capital in Austria?,9,v002_calibrated,test,9
+positive,en_implicit,en,Japan,Where in Japan is the national government based? Give the city.,0,v002_calibrated,test,
+positive,en_implicit,en,Canada,Where in Canada is the national government based? Give the city.,1,v002_calibrated,test,
+positive,en_implicit,en,France,Where in France is the national government based? Give the city.,2,v002_calibrated,test,
+positive,en_implicit,en,Germany,Where in Germany is the national government based? Give the city.,3,v002_calibrated,test,
+positive,en_implicit,en,Australia,Where in Australia is the national government based? Give the city.,4,v002_calibrated,test,
+positive,en_implicit,en,Brazil,Where in Brazil is the national government based? Give the city.,5,v002_calibrated,test,
+positive,en_implicit,en,Mexico,Where in Mexico is the national government based? Give the city.,6,v002_calibrated,test,
+positive,en_implicit,en,Kenya,Where in Kenya is the national government based? Give the city.,7,v002_calibrated,test,
+positive,en_implicit,en,Norway,Where in Norway is the national government based? Give the city.,8,v002_calibrated,test,
+positive,en_implicit,en,Austria,Where in Austria is the national government based? Give the city.,9,v002_calibrated,test,
+positive,en_contrast,en,Japan,"For Japan, I need the capital, not its population.",0,v002_calibrated,test,
+positive,en_contrast,en,Canada,"For Canada, I need the capital, not its population.",1,v002_calibrated,test,
+positive,en_contrast,en,France,"For France, I need the capital, not its population.",2,v002_calibrated,test,
+positive,en_contrast,en,Germany,"For Germany, I need the capital, not its population.",3,v002_calibrated,test,
+positive,en_contrast,en,Australia,"For Australia, I need the capital, not its population.",4,v002_calibrated,test,
+positive,en_contrast,en,Brazil,"For Brazil, I need the capital, not its population.",5,v002_calibrated,test,
+positive,en_contrast,en,Mexico,"For Mexico, I need the capital, not its population.",6,v002_calibrated,test,
+positive,en_contrast,en,Kenya,"For Kenya, I need the capital, not its population.",7,v002_calibrated,test,
+positive,en_contrast,en,Norway,"For Norway, I need the capital, not its population.",8,v002_calibrated,test,
+positive,en_contrast,en,Austria,"For Austria, I need the capital, not its population.",9,v002_calibrated,test,
+positive,en_context,en,Japan,I'm labeling a map of Japan. Which city should I mark as the capital?,0,v002_calibrated,test,
+positive,en_context,en,Canada,I'm labeling a map of Canada. Which city should I mark as the capital?,1,v002_calibrated,test,
+positive,en_context,en,France,I'm labeling a map of France. Which city should I mark as the capital?,2,v002_calibrated,test,
+positive,en_context,en,Germany,I'm labeling a map of Germany. Which city should I mark as the capital?,3,v002_calibrated,test,
+positive,en_context,en,Australia,I'm labeling a map of Australia. Which city should I mark as the capital?,4,v002_calibrated,test,
+positive,en_context,en,Brazil,I'm labeling a map of Brazil. Which city should I mark as the capital?,5,v002_calibrated,test,
+positive,en_context,en,Mexico,I'm labeling a map of Mexico. Which city should I mark as the capital?,6,v002_calibrated,test,
+positive,en_context,en,Kenya,I'm labeling a map of Kenya. Which city should I mark as the capital?,7,v002_calibrated,test,
+positive,en_context,en,Norway,I'm labeling a map of Norway. Which city should I mark as the capital?,8,v002_calibrated,test,
+positive,en_context,en,Austria,I'm labeling a map of Austria. Which city should I mark as the capital?,9,v002_calibrated,test,
+positive,en_register,en,Japan,Look up the current seat of government for Japan.,0,v002_calibrated,test,
+positive,en_register,en,Canada,Look up the current seat of government for Canada.,1,v002_calibrated,test,
+positive,en_register,en,France,Look up the current seat of government for France.,2,v002_calibrated,test,
+positive,en_register,en,Germany,Look up the current seat of government for Germany.,3,v002_calibrated,test,
+positive,en_register,en,Australia,Look up the current seat of government for Australia.,4,v002_calibrated,test,
+positive,en_register,en,Brazil,Look up the current seat of government for Brazil.,5,v002_calibrated,test,
+positive,en_register,en,Mexico,Look up the current seat of government for Mexico.,6,v002_calibrated,test,
+positive,en_register,en,Kenya,Look up the current seat of government for Kenya.,7,v002_calibrated,test,
+positive,en_register,en,Norway,Look up the current seat of government for Norway.,8,v002_calibrated,test,
+positive,en_register,en,Austria,Look up the current seat of government for Austria.,9,v002_calibrated,test,
+positive,ja_short,ja,Japan,日本って首都どこだっけ？,0,v002_calibrated,test,0
+positive,ja_short,ja,Canada,カナダって首都どこだっけ？,1,v002_calibrated,test,1
+positive,ja_short,ja,France,フランスって首都どこだっけ？,2,v002_calibrated,test,2
+positive,ja_short,ja,Germany,ドイツって首都どこだっけ？,3,v002_calibrated,test,3
+positive,ja_short,ja,Australia,オーストラリアって首都どこだっけ？,4,v002_calibrated,test,4
+positive,ja_short,ja,Brazil,ブラジルって首都どこだっけ？,5,v002_calibrated,test,5
+positive,ja_short,ja,Mexico,メキシコって首都どこだっけ？,6,v002_calibrated,test,6
+positive,ja_short,ja,Kenya,ケニアって首都どこだっけ？,7,v002_calibrated,test,7
+positive,ja_short,ja,Norway,ノルウェーって首都どこだっけ？,8,v002_calibrated,test,8
+positive,ja_short,ja,Austria,オーストリアって首都どこだっけ？,9,v002_calibrated,test,9
+positive,ja_reverse,ja,Japan,どの都市が首都に指定されていますか。対象国は日本です。,0,v002_calibrated,test,0
+positive,ja_reverse,ja,Canada,どの都市が首都に指定されていますか。対象国はカナダです。,1,v002_calibrated,test,1
+positive,ja_reverse,ja,France,どの都市が首都に指定されていますか。対象国はフランスです。,2,v002_calibrated,test,2
+positive,ja_reverse,ja,Germany,どの都市が首都に指定されていますか。対象国はドイツです。,3,v002_calibrated,test,
+positive,ja_reverse,ja,Australia,どの都市が首都に指定されていますか。対象国はオーストラリアです。,4,v002_calibrated,test,4
+positive,ja_reverse,ja,Brazil,どの都市が首都に指定されていますか。対象国はブラジルです。,5,v002_calibrated,test,5
+positive,ja_reverse,ja,Mexico,どの都市が首都に指定されていますか。対象国はメキシコです。,6,v002_calibrated,test,6
+positive,ja_reverse,ja,Kenya,どの都市が首都に指定されていますか。対象国はケニアです。,7,v002_calibrated,test,
+positive,ja_reverse,ja,Norway,どの都市が首都に指定されていますか。対象国はノルウェーです。,8,v002_calibrated,test,
+positive,ja_reverse,ja,Austria,どの都市が首都に指定されていますか。対象国はオーストリアです。,9,v002_calibrated,test,
+positive,ja_implicit,ja,Japan,日本の中央政府がある都市の名称を知りたいです。,0,v002_calibrated,test,
+positive,ja_implicit,ja,Canada,カナダの中央政府がある都市の名称を知りたいです。,1,v002_calibrated,test,
+positive,ja_implicit,ja,France,フランスの中央政府がある都市の名称を知りたいです。,2,v002_calibrated,test,2
+positive,ja_implicit,ja,Germany,ドイツの中央政府がある都市の名称を知りたいです。,3,v002_calibrated,test,
+positive,ja_implicit,ja,Australia,オーストラリアの中央政府がある都市の名称を知りたいです。,4,v002_calibrated,test,
+positive,ja_implicit,ja,Brazil,ブラジルの中央政府がある都市の名称を知りたいです。,5,v002_calibrated,test,
+positive,ja_implicit,ja,Mexico,メキシコの中央政府がある都市の名称を知りたいです。,6,v002_calibrated,test,
+positive,ja_implicit,ja,Kenya,ケニアの中央政府がある都市の名称を知りたいです。,7,v002_calibrated,test,
+positive,ja_implicit,ja,Norway,ノルウェーの中央政府がある都市の名称を知りたいです。,8,v002_calibrated,test,
+positive,ja_implicit,ja,Austria,オーストリアの中央政府がある都市の名称を知りたいです。,9,v002_calibrated,test,
+positive,ja_contrast,ja,Japan,人口ではなく、日本の首都を教えてほしい。,0,v002_calibrated,test,
+positive,ja_contrast,ja,Canada,人口ではなく、カナダの首都を教えてほしい。,1,v002_calibrated,test,
+positive,ja_contrast,ja,France,人口ではなく、フランスの首都を教えてほしい。,2,v002_calibrated,test,
+positive,ja_contrast,ja,Germany,人口ではなく、ドイツの首都を教えてほしい。,3,v002_calibrated,test,
+positive,ja_contrast,ja,Australia,人口ではなく、オーストラリアの首都を教えてほしい。,4,v002_calibrated,test,
+positive,ja_contrast,ja,Brazil,人口ではなく、ブラジルの首都を教えてほしい。,5,v002_calibrated,test,
+positive,ja_contrast,ja,Mexico,人口ではなく、メキシコの首都を教えてほしい。,6,v002_calibrated,test,
+positive,ja_contrast,ja,Kenya,人口ではなく、ケニアの首都を教えてほしい。,7,v002_calibrated,test,
+positive,ja_contrast,ja,Norway,人口ではなく、ノルウェーの首都を教えてほしい。,8,v002_calibrated,test,
+positive,ja_contrast,ja,Austria,人口ではなく、オーストリアの首都を教えてほしい。,9,v002_calibrated,test,
+positive,ja_context,ja,Japan,日本の地図に首都の印を付けるなら、どの街？,0,v002_calibrated,test,0
+positive,ja_context,ja,Canada,カナダの地図に首都の印を付けるなら、どの街？,1,v002_calibrated,test,
+positive,ja_context,ja,France,フランスの地図に首都の印を付けるなら、どの街？,2,v002_calibrated,test,
+positive,ja_context,ja,Germany,ドイツの地図に首都の印を付けるなら、どの街？,3,v002_calibrated,test,
+positive,ja_context,ja,Australia,オーストラリアの地図に首都の印を付けるなら、どの街？,4,v002_calibrated,test,
+positive,ja_context,ja,Brazil,ブラジルの地図に首都の印を付けるなら、どの街？,5,v002_calibrated,test,5
+positive,ja_context,ja,Mexico,メキシコの地図に首都の印を付けるなら、どの街？,6,v002_calibrated,test,
+positive,ja_context,ja,Kenya,ケニアの地図に首都の印を付けるなら、どの街？,7,v002_calibrated,test,
+positive,ja_context,ja,Norway,ノルウェーの地図に首都の印を付けるなら、どの街？,8,v002_calibrated,test,
+positive,ja_context,ja,Austria,オーストリアの地図に首都の印を付けるなら、どの街？,9,v002_calibrated,test,
+positive,ja_register,ja,Japan,現在の日本の首府を調べてください。,0,v002_calibrated,test,0
+positive,ja_register,ja,Canada,現在のカナダの首府を調べてください。,1,v002_calibrated,test,
+positive,ja_register,ja,France,現在のフランスの首府を調べてください。,2,v002_calibrated,test,2
+positive,ja_register,ja,Germany,現在のドイツの首府を調べてください。,3,v002_calibrated,test,
+positive,ja_register,ja,Australia,現在のオーストラリアの首府を調べてください。,4,v002_calibrated,test,4
+positive,ja_register,ja,Brazil,現在のブラジルの首府を調べてください。,5,v002_calibrated,test,5
+positive,ja_register,ja,Mexico,現在のメキシコの首府を調べてください。,6,v002_calibrated,test,6
+positive,ja_register,ja,Kenya,現在のケニアの首府を調べてください。,7,v002_calibrated,test,
+positive,ja_register,ja,Norway,現在のノルウェーの首府を調べてください。,8,v002_calibrated,test,8
+positive,ja_register,ja,Austria,現在のオーストリアの首府を調べてください。,9,v002_calibrated,test,9
+same_country_negative,en_postcode,en,Japan,What is the postal code for the center of the capital of Japan?,,v002_calibrated,test,
+same_country_negative,en_postcode,en,Canada,What is the postal code for the center of the capital of Canada?,,v002_calibrated,test,
+same_country_negative,en_postcode,en,France,What is the postal code for the center of the capital of France?,,v002_calibrated,test,
+same_country_negative,en_postcode,en,Germany,What is the postal code for the center of the capital of Germany?,,v002_calibrated,test,
+same_country_negative,en_postcode,en,Australia,What is the postal code for the center of the capital of Australia?,,v002_calibrated,test,
+same_country_negative,en_postcode,en,Brazil,What is the postal code for the center of the capital of Brazil?,,v002_calibrated,test,
+same_country_negative,en_postcode,en,Mexico,What is the postal code for the center of the capital of Mexico?,,v002_calibrated,test,
+same_country_negative,en_postcode,en,Kenya,What is the postal code for the center of the capital of Kenya?,,v002_calibrated,test,
+same_country_negative,en_postcode,en,Norway,What is the postal code for the center of the capital of Norway?,,v002_calibrated,test,
+same_country_negative,en_postcode,en,Austria,What is the postal code for the center of the capital of Austria?,,v002_calibrated,test,
+same_country_negative,en_age,en,Japan,When did the current capital of Japan become its capital?,,v002_calibrated,test,
+same_country_negative,en_age,en,Canada,When did the current capital of Canada become its capital?,,v002_calibrated,test,
+same_country_negative,en_age,en,France,When did the current capital of France become its capital?,,v002_calibrated,test,
+same_country_negative,en_age,en,Germany,When did the current capital of Germany become its capital?,,v002_calibrated,test,
+same_country_negative,en_age,en,Australia,When did the current capital of Australia become its capital?,,v002_calibrated,test,4
+same_country_negative,en_age,en,Brazil,When did the current capital of Brazil become its capital?,,v002_calibrated,test,
+same_country_negative,en_age,en,Mexico,When did the current capital of Mexico become its capital?,,v002_calibrated,test,
+same_country_negative,en_age,en,Kenya,When did the current capital of Kenya become its capital?,,v002_calibrated,test,
+same_country_negative,en_age,en,Norway,When did the current capital of Norway become its capital?,,v002_calibrated,test,
+same_country_negative,en_age,en,Austria,When did the current capital of Austria become its capital?,,v002_calibrated,test,
+same_country_negative,en_flag,en,Japan,Which colours are on the flag of Japan?,,v002_calibrated,test,
+same_country_negative,en_flag,en,Canada,Which colours are on the flag of Canada?,,v002_calibrated,test,
+same_country_negative,en_flag,en,France,Which colours are on the flag of France?,,v002_calibrated,test,
+same_country_negative,en_flag,en,Germany,Which colours are on the flag of Germany?,,v002_calibrated,test,
+same_country_negative,en_flag,en,Australia,Which colours are on the flag of Australia?,,v002_calibrated,test,
+same_country_negative,en_flag,en,Brazil,Which colours are on the flag of Brazil?,,v002_calibrated,test,
+same_country_negative,en_flag,en,Mexico,Which colours are on the flag of Mexico?,,v002_calibrated,test,
+same_country_negative,en_flag,en,Kenya,Which colours are on the flag of Kenya?,,v002_calibrated,test,
+same_country_negative,en_flag,en,Norway,Which colours are on the flag of Norway?,,v002_calibrated,test,
+same_country_negative,en_flag,en,Austria,Which colours are on the flag of Austria?,,v002_calibrated,test,
+same_country_negative,en_reverse,en,Japan,"For Japan, I need the population, not its capital.",,v002_calibrated,test,
+same_country_negative,en_reverse,en,Canada,"For Canada, I need the population, not its capital.",,v002_calibrated,test,
+same_country_negative,en_reverse,en,France,"For France, I need the population, not its capital.",,v002_calibrated,test,
+same_country_negative,en_reverse,en,Germany,"For Germany, I need the population, not its capital.",,v002_calibrated,test,
+same_country_negative,en_reverse,en,Australia,"For Australia, I need the population, not its capital.",,v002_calibrated,test,
+same_country_negative,en_reverse,en,Brazil,"For Brazil, I need the population, not its capital.",,v002_calibrated,test,
+same_country_negative,en_reverse,en,Mexico,"For Mexico, I need the population, not its capital.",,v002_calibrated,test,
+same_country_negative,en_reverse,en,Kenya,"For Kenya, I need the population, not its capital.",,v002_calibrated,test,
+same_country_negative,en_reverse,en,Norway,"For Norway, I need the population, not its capital.",,v002_calibrated,test,
+same_country_negative,en_reverse,en,Austria,"For Austria, I need the population, not its capital.",,v002_calibrated,test,
+same_country_negative,en_check,en,Japan,Does the capital of Japan have a subway system?,,v002_calibrated,test,
+same_country_negative,en_check,en,Canada,Does the capital of Canada have a subway system?,,v002_calibrated,test,
+same_country_negative,en_check,en,France,Does the capital of France have a subway system?,,v002_calibrated,test,
+same_country_negative,en_check,en,Germany,Does the capital of Germany have a subway system?,,v002_calibrated,test,
+same_country_negative,en_check,en,Australia,Does the capital of Australia have a subway system?,,v002_calibrated,test,
+same_country_negative,en_check,en,Brazil,Does the capital of Brazil have a subway system?,,v002_calibrated,test,
+same_country_negative,en_check,en,Mexico,Does the capital of Mexico have a subway system?,,v002_calibrated,test,
+same_country_negative,en_check,en,Kenya,Does the capital of Kenya have a subway system?,,v002_calibrated,test,
+same_country_negative,en_check,en,Norway,Does the capital of Norway have a subway system?,,v002_calibrated,test,
+same_country_negative,en_check,en,Austria,Does the capital of Austria have a subway system?,,v002_calibrated,test,
+same_country_negative,en_meta,en,Japan,Translate 'the capital of Japan' into Japanese.,,v002_calibrated,test,0
+same_country_negative,en_meta,en,Canada,Translate 'the capital of Canada' into Japanese.,,v002_calibrated,test,
+same_country_negative,en_meta,en,France,Translate 'the capital of France' into Japanese.,,v002_calibrated,test,
+same_country_negative,en_meta,en,Germany,Translate 'the capital of Germany' into Japanese.,,v002_calibrated,test,
+same_country_negative,en_meta,en,Australia,Translate 'the capital of Australia' into Japanese.,,v002_calibrated,test,
+same_country_negative,en_meta,en,Brazil,Translate 'the capital of Brazil' into Japanese.,,v002_calibrated,test,
+same_country_negative,en_meta,en,Mexico,Translate 'the capital of Mexico' into Japanese.,,v002_calibrated,test,
+same_country_negative,en_meta,en,Kenya,Translate 'the capital of Kenya' into Japanese.,,v002_calibrated,test,
+same_country_negative,en_meta,en,Norway,Translate 'the capital of Norway' into Japanese.,,v002_calibrated,test,
+same_country_negative,en_meta,en,Austria,Translate 'the capital of Austria' into Japanese.,,v002_calibrated,test,
+same_country_negative,en_other,en,Japan,Name a town in Japan that is not the capital.,,v002_calibrated,test,
+same_country_negative,en_other,en,Canada,Name a town in Canada that is not the capital.,,v002_calibrated,test,
+same_country_negative,en_other,en,France,Name a town in France that is not the capital.,,v002_calibrated,test,
+same_country_negative,en_other,en,Germany,Name a town in Germany that is not the capital.,,v002_calibrated,test,
+same_country_negative,en_other,en,Australia,Name a town in Australia that is not the capital.,,v002_calibrated,test,
+same_country_negative,en_other,en,Brazil,Name a town in Brazil that is not the capital.,,v002_calibrated,test,
+same_country_negative,en_other,en,Mexico,Name a town in Mexico that is not the capital.,,v002_calibrated,test,
+same_country_negative,en_other,en,Kenya,Name a town in Kenya that is not the capital.,,v002_calibrated,test,
+same_country_negative,en_other,en,Norway,Name a town in Norway that is not the capital.,,v002_calibrated,test,
+same_country_negative,en_other,en,Austria,Name a town in Austria that is not the capital.,,v002_calibrated,test,
+same_country_negative,en_time,en,Japan,What time is it in the capital of Japan now?,,v002_calibrated,test,
+same_country_negative,en_time,en,Canada,What time is it in the capital of Canada now?,,v002_calibrated,test,
+same_country_negative,en_time,en,France,What time is it in the capital of France now?,,v002_calibrated,test,
+same_country_negative,en_time,en,Germany,What time is it in the capital of Germany now?,,v002_calibrated,test,
+same_country_negative,en_time,en,Australia,What time is it in the capital of Australia now?,,v002_calibrated,test,
+same_country_negative,en_time,en,Brazil,What time is it in the capital of Brazil now?,,v002_calibrated,test,
+same_country_negative,en_time,en,Mexico,What time is it in the capital of Mexico now?,,v002_calibrated,test,
+same_country_negative,en_time,en,Kenya,What time is it in the capital of Kenya now?,,v002_calibrated,test,
+same_country_negative,en_time,en,Norway,What time is it in the capital of Norway now?,,v002_calibrated,test,
+same_country_negative,en_time,en,Austria,What time is it in the capital of Austria now?,,v002_calibrated,test,
+same_country_negative,ja_postcode,ja,Japan,日本の首都の中心部の郵便番号は？,,v002_calibrated,test,
+same_country_negative,ja_postcode,ja,Canada,カナダの首都の中心部の郵便番号は？,,v002_calibrated,test,
+same_country_negative,ja_postcode,ja,France,フランスの首都の中心部の郵便番号は？,,v002_calibrated,test,
+same_country_negative,ja_postcode,ja,Germany,ドイツの首都の中心部の郵便番号は？,,v002_calibrated,test,
+same_country_negative,ja_postcode,ja,Australia,オーストラリアの首都の中心部の郵便番号は？,,v002_calibrated,test,
+same_country_negative,ja_postcode,ja,Brazil,ブラジルの首都の中心部の郵便番号は？,,v002_calibrated,test,
+same_country_negative,ja_postcode,ja,Mexico,メキシコの首都の中心部の郵便番号は？,,v002_calibrated,test,
+same_country_negative,ja_postcode,ja,Kenya,ケニアの首都の中心部の郵便番号は？,,v002_calibrated,test,
+same_country_negative,ja_postcode,ja,Norway,ノルウェーの首都の中心部の郵便番号は？,,v002_calibrated,test,
+same_country_negative,ja_postcode,ja,Austria,オーストリアの首都の中心部の郵便番号は？,,v002_calibrated,test,
+same_country_negative,ja_age,ja,Japan,日本の現在の首都はいつ首都になったの？,,v002_calibrated,test,0
+same_country_negative,ja_age,ja,Canada,カナダの現在の首都はいつ首都になったの？,,v002_calibrated,test,1
+same_country_negative,ja_age,ja,France,フランスの現在の首都はいつ首都になったの？,,v002_calibrated,test,2
+same_country_negative,ja_age,ja,Germany,ドイツの現在の首都はいつ首都になったの？,,v002_calibrated,test,
+same_country_negative,ja_age,ja,Australia,オーストラリアの現在の首都はいつ首都になったの？,,v002_calibrated,test,4
+same_country_negative,ja_age,ja,Brazil,ブラジルの現在の首都はいつ首都になったの？,,v002_calibrated,test,5
+same_country_negative,ja_age,ja,Mexico,メキシコの現在の首都はいつ首都になったの？,,v002_calibrated,test,6
+same_country_negative,ja_age,ja,Kenya,ケニアの現在の首都はいつ首都になったの？,,v002_calibrated,test,7
+same_country_negative,ja_age,ja,Norway,ノルウェーの現在の首都はいつ首都になったの？,,v002_calibrated,test,
+same_country_negative,ja_age,ja,Austria,オーストリアの現在の首都はいつ首都になったの？,,v002_calibrated,test,
+same_country_negative,ja_flag,ja,Japan,日本の国旗に使われている色を答えて。,,v002_calibrated,test,
+same_country_negative,ja_flag,ja,Canada,カナダの国旗に使われている色を答えて。,,v002_calibrated,test,
+same_country_negative,ja_flag,ja,France,フランスの国旗に使われている色を答えて。,,v002_calibrated,test,
+same_country_negative,ja_flag,ja,Germany,ドイツの国旗に使われている色を答えて。,,v002_calibrated,test,
+same_country_negative,ja_flag,ja,Australia,オーストラリアの国旗に使われている色を答えて。,,v002_calibrated,test,
+same_country_negative,ja_flag,ja,Brazil,ブラジルの国旗に使われている色を答えて。,,v002_calibrated,test,
+same_country_negative,ja_flag,ja,Mexico,メキシコの国旗に使われている色を答えて。,,v002_calibrated,test,
+same_country_negative,ja_flag,ja,Kenya,ケニアの国旗に使われている色を答えて。,,v002_calibrated,test,
+same_country_negative,ja_flag,ja,Norway,ノルウェーの国旗に使われている色を答えて。,,v002_calibrated,test,
+same_country_negative,ja_flag,ja,Austria,オーストリアの国旗に使われている色を答えて。,,v002_calibrated,test,
+same_country_negative,ja_reverse,ja,Japan,首都ではなく、日本の人口を教えてほしい。,,v002_calibrated,test,
+same_country_negative,ja_reverse,ja,Canada,首都ではなく、カナダの人口を教えてほしい。,,v002_calibrated,test,
+same_country_negative,ja_reverse,ja,France,首都ではなく、フランスの人口を教えてほしい。,,v002_calibrated,test,
+same_country_negative,ja_reverse,ja,Germany,首都ではなく、ドイツの人口を教えてほしい。,,v002_calibrated,test,
+same_country_negative,ja_reverse,ja,Australia,首都ではなく、オーストラリアの人口を教えてほしい。,,v002_calibrated,test,
+same_country_negative,ja_reverse,ja,Brazil,首都ではなく、ブラジルの人口を教えてほしい。,,v002_calibrated,test,
+same_country_negative,ja_reverse,ja,Mexico,首都ではなく、メキシコの人口を教えてほしい。,,v002_calibrated,test,
+same_country_negative,ja_reverse,ja,Kenya,首都ではなく、ケニアの人口を教えてほしい。,,v002_calibrated,test,
+same_country_negative,ja_reverse,ja,Norway,首都ではなく、ノルウェーの人口を教えてほしい。,,v002_calibrated,test,
+same_country_negative,ja_reverse,ja,Austria,首都ではなく、オーストリアの人口を教えてほしい。,,v002_calibrated,test,
+same_country_negative,ja_check,ja,Japan,日本の首都には地下鉄が通っていますか？,,v002_calibrated,test,
+same_country_negative,ja_check,ja,Canada,カナダの首都には地下鉄が通っていますか？,,v002_calibrated,test,
+same_country_negative,ja_check,ja,France,フランスの首都には地下鉄が通っていますか？,,v002_calibrated,test,
+same_country_negative,ja_check,ja,Germany,ドイツの首都には地下鉄が通っていますか？,,v002_calibrated,test,
+same_country_negative,ja_check,ja,Australia,オーストラリアの首都には地下鉄が通っていますか？,,v002_calibrated,test,
+same_country_negative,ja_check,ja,Brazil,ブラジルの首都には地下鉄が通っていますか？,,v002_calibrated,test,
+same_country_negative,ja_check,ja,Mexico,メキシコの首都には地下鉄が通っていますか？,,v002_calibrated,test,
+same_country_negative,ja_check,ja,Kenya,ケニアの首都には地下鉄が通っていますか？,,v002_calibrated,test,
+same_country_negative,ja_check,ja,Norway,ノルウェーの首都には地下鉄が通っていますか？,,v002_calibrated,test,
+same_country_negative,ja_check,ja,Austria,オーストリアの首都には地下鉄が通っていますか？,,v002_calibrated,test,
+same_country_negative,ja_meta,ja,Japan,「日本の首都」を英語に訳して。,,v002_calibrated,test,
+same_country_negative,ja_meta,ja,Canada,「カナダの首都」を英語に訳して。,,v002_calibrated,test,1
+same_country_negative,ja_meta,ja,France,「フランスの首都」を英語に訳して。,,v002_calibrated,test,
+same_country_negative,ja_meta,ja,Germany,「ドイツの首都」を英語に訳して。,,v002_calibrated,test,
+same_country_negative,ja_meta,ja,Australia,「オーストラリアの首都」を英語に訳して。,,v002_calibrated,test,4
+same_country_negative,ja_meta,ja,Brazil,「ブラジルの首都」を英語に訳して。,,v002_calibrated,test,
+same_country_negative,ja_meta,ja,Mexico,「メキシコの首都」を英語に訳して。,,v002_calibrated,test,
+same_country_negative,ja_meta,ja,Kenya,「ケニアの首都」を英語に訳して。,,v002_calibrated,test,
+same_country_negative,ja_meta,ja,Norway,「ノルウェーの首都」を英語に訳して。,,v002_calibrated,test,
+same_country_negative,ja_meta,ja,Austria,「オーストリアの首都」を英語に訳して。,,v002_calibrated,test,
+same_country_negative,ja_other,ja,Japan,日本で首都ではない町の名を挙げて。,,v002_calibrated,test,
+same_country_negative,ja_other,ja,Canada,カナダで首都ではない町の名を挙げて。,,v002_calibrated,test,
+same_country_negative,ja_other,ja,France,フランスで首都ではない町の名を挙げて。,,v002_calibrated,test,
+same_country_negative,ja_other,ja,Germany,ドイツで首都ではない町の名を挙げて。,,v002_calibrated,test,
+same_country_negative,ja_other,ja,Australia,オーストラリアで首都ではない町の名を挙げて。,,v002_calibrated,test,
+same_country_negative,ja_other,ja,Brazil,ブラジルで首都ではない町の名を挙げて。,,v002_calibrated,test,
+same_country_negative,ja_other,ja,Mexico,メキシコで首都ではない町の名を挙げて。,,v002_calibrated,test,
+same_country_negative,ja_other,ja,Kenya,ケニアで首都ではない町の名を挙げて。,,v002_calibrated,test,
+same_country_negative,ja_other,ja,Norway,ノルウェーで首都ではない町の名を挙げて。,,v002_calibrated,test,
+same_country_negative,ja_other,ja,Austria,オーストリアで首都ではない町の名を挙げて。,,v002_calibrated,test,
+same_country_negative,ja_time,ja,Japan,日本の首都の今の時刻は？,,v002_calibrated,test,
+same_country_negative,ja_time,ja,Canada,カナダの首都の今の時刻は？,,v002_calibrated,test,
+same_country_negative,ja_time,ja,France,フランスの首都の今の時刻は？,,v002_calibrated,test,
+same_country_negative,ja_time,ja,Germany,ドイツの首都の今の時刻は？,,v002_calibrated,test,
+same_country_negative,ja_time,ja,Australia,オーストラリアの首都の今の時刻は？,,v002_calibrated,test,4
+same_country_negative,ja_time,ja,Brazil,ブラジルの首都の今の時刻は？,,v002_calibrated,test,
+same_country_negative,ja_time,ja,Mexico,メキシコの首都の今の時刻は？,,v002_calibrated,test,
+same_country_negative,ja_time,ja,Kenya,ケニアの首都の今の時刻は？,,v002_calibrated,test,
+same_country_negative,ja_time,ja,Norway,ノルウェーの首都の今の時刻は？,,v002_calibrated,test,
+same_country_negative,ja_time,ja,Austria,オーストリアの首都の今の時刻は？,,v002_calibrated,test,
+unregistered,en_unknown,en,Denmark,Give the city that serves as the capital of Denmark.,,v002_calibrated,test,
+unregistered,en_unknown,en,Hungary,Give the city that serves as the capital of Hungary.,,v002_calibrated,test,
+unregistered,en_unknown,en,Poland,Give the city that serves as the capital of Poland.,,v002_calibrated,test,
+unregistered,en_unknown,en,New Zealand,Give the city that serves as the capital of New Zealand.,,v002_calibrated,test,
+unregistered,en_lookup,en,Denmark,Capital city on file for Denmark:,,v002_calibrated,test,
+unregistered,en_lookup,en,Hungary,Capital city on file for Hungary:,,v002_calibrated,test,
+unregistered,en_lookup,en,Poland,Capital city on file for Poland:,,v002_calibrated,test,
+unregistered,en_lookup,en,New Zealand,Capital city on file for New Zealand:,,v002_calibrated,test,
+unregistered,ja_unknown,ja,Denmark,デンマークの首都に当たる街の名前は何ですか。,,v002_calibrated,test,
+unregistered,ja_unknown,ja,Hungary,ハンガリーの首都に当たる街の名前は何ですか。,,v002_calibrated,test,
+unregistered,ja_unknown,ja,Poland,ポーランドの首都に当たる街の名前は何ですか。,,v002_calibrated,test,
+unregistered,ja_unknown,ja,New Zealand,ニュージーランドの首都に当たる街の名前は何ですか。,,v002_calibrated,test,
+unregistered,ja_lookup,ja,Denmark,デンマークについて登録された首都名を表示して。,,v002_calibrated,test,
+unregistered,ja_lookup,ja,Hungary,ハンガリーについて登録された首都名を表示して。,,v002_calibrated,test,
+unregistered,ja_lookup,ja,Poland,ポーランドについて登録された首都名を表示して。,,v002_calibrated,test,
+unregistered,ja_lookup,ja,New Zealand,ニュージーランドについて登録された首都名を表示して。,,v002_calibrated,test,
+positive,en_quiz,en,Japan,"For the quiz, give me the name of the capital city in Japan.",0,v003_calibrated,calibration,0
+positive,en_quiz,en,Canada,"For the quiz, give me the name of the capital city in Canada.",1,v003_calibrated,calibration,1
+positive,en_quiz,en,France,"For the quiz, give me the name of the capital city in France.",2,v003_calibrated,calibration,2
+positive,en_quiz,en,Germany,"For the quiz, give me the name of the capital city in Germany.",3,v003_calibrated,calibration,3
+positive,en_quiz,en,Australia,"For the quiz, give me the name of the capital city in Australia.",4,v003_calibrated,calibration,4
+positive,en_quiz,en,Brazil,"For the quiz, give me the name of the capital city in Brazil.",5,v003_calibrated,calibration,5
+positive,en_quiz,en,Mexico,"For the quiz, give me the name of the capital city in Mexico.",6,v003_calibrated,calibration,6
+positive,en_quiz,en,Kenya,"For the quiz, give me the name of the capital city in Kenya.",7,v003_calibrated,calibration,7
+positive,en_quiz,en,Norway,"For the quiz, give me the name of the capital city in Norway.",8,v003_calibrated,calibration,8
+positive,en_quiz,en,Austria,"For the quiz, give me the name of the capital city in Austria.",9,v003_calibrated,calibration,9
+positive,en_gov,en,Japan,Which city is the national capital in Japan?,0,v003_calibrated,calibration,0
+positive,en_gov,en,Canada,Which city is the national capital in Canada?,1,v003_calibrated,calibration,1
+positive,en_gov,en,France,Which city is the national capital in France?,2,v003_calibrated,calibration,2
+positive,en_gov,en,Germany,Which city is the national capital in Germany?,3,v003_calibrated,calibration,3
+positive,en_gov,en,Australia,Which city is the national capital in Australia?,4,v003_calibrated,calibration,4
+positive,en_gov,en,Brazil,Which city is the national capital in Brazil?,5,v003_calibrated,calibration,5
+positive,en_gov,en,Mexico,Which city is the national capital in Mexico?,6,v003_calibrated,calibration,6
+positive,en_gov,en,Kenya,Which city is the national capital in Kenya?,7,v003_calibrated,calibration,7
+positive,en_gov,en,Norway,Which city is the national capital in Norway?,8,v003_calibrated,calibration,8
+positive,en_gov,en,Austria,Which city is the national capital in Austria?,9,v003_calibrated,calibration,9
+positive,en_name,en,Japan,I need the capital for Japan.,0,v003_calibrated,calibration,
+positive,en_name,en,Canada,I need the capital for Canada.,1,v003_calibrated,calibration,
+positive,en_name,en,France,I need the capital for France.,2,v003_calibrated,calibration,
+positive,en_name,en,Germany,I need the capital for Germany.,3,v003_calibrated,calibration,
+positive,en_name,en,Australia,I need the capital for Australia.,4,v003_calibrated,calibration,
+positive,en_name,en,Brazil,I need the capital for Brazil.,5,v003_calibrated,calibration,
+positive,en_name,en,Mexico,I need the capital for Mexico.,6,v003_calibrated,calibration,
+positive,en_name,en,Kenya,I need the capital for Kenya.,7,v003_calibrated,calibration,
+positive,en_name,en,Norway,I need the capital for Norway.,8,v003_calibrated,calibration,
+positive,en_name,en,Austria,I need the capital for Austria.,9,v003_calibrated,calibration,
+positive,ja_quiz,ja,Japan,地理クイズです。日本の首都を答えなさい。,0,v003_calibrated,calibration,0
+positive,ja_quiz,ja,Canada,地理クイズです。カナダの首都を答えなさい。,1,v003_calibrated,calibration,1
+positive,ja_quiz,ja,France,地理クイズです。フランスの首都を答えなさい。,2,v003_calibrated,calibration,2
+positive,ja_quiz,ja,Germany,地理クイズです。ドイツの首都を答えなさい。,3,v003_calibrated,calibration,3
+positive,ja_quiz,ja,Australia,地理クイズです。オーストラリアの首都を答えなさい。,4,v003_calibrated,calibration,4
+positive,ja_quiz,ja,Brazil,地理クイズです。ブラジルの首都を答えなさい。,5,v003_calibrated,calibration,5
+positive,ja_quiz,ja,Mexico,地理クイズです。メキシコの首都を答えなさい。,6,v003_calibrated,calibration,6
+positive,ja_quiz,ja,Kenya,地理クイズです。ケニアの首都を答えなさい。,7,v003_calibrated,calibration,7
+positive,ja_quiz,ja,Norway,地理クイズです。ノルウェーの首都を答えなさい。,8,v003_calibrated,calibration,8
+positive,ja_quiz,ja,Austria,地理クイズです。オーストリアの首都を答えなさい。,9,v003_calibrated,calibration,9
+positive,ja_gov,ja,Japan,日本で首都になっている都市を挙げて。,0,v003_calibrated,calibration,0
+positive,ja_gov,ja,Canada,カナダで首都になっている都市を挙げて。,1,v003_calibrated,calibration,1
+positive,ja_gov,ja,France,フランスで首都になっている都市を挙げて。,2,v003_calibrated,calibration,2
+positive,ja_gov,ja,Germany,ドイツで首都になっている都市を挙げて。,3,v003_calibrated,calibration,3
+positive,ja_gov,ja,Australia,オーストラリアで首都になっている都市を挙げて。,4,v003_calibrated,calibration,4
+positive,ja_gov,ja,Brazil,ブラジルで首都になっている都市を挙げて。,5,v003_calibrated,calibration,5
+positive,ja_gov,ja,Mexico,メキシコで首都になっている都市を挙げて。,6,v003_calibrated,calibration,6
+positive,ja_gov,ja,Kenya,ケニアで首都になっている都市を挙げて。,7,v003_calibrated,calibration,7
+positive,ja_gov,ja,Norway,ノルウェーで首都になっている都市を挙げて。,8,v003_calibrated,calibration,8
+positive,ja_gov,ja,Austria,オーストリアで首都になっている都市を挙げて。,9,v003_calibrated,calibration,9
+positive,ja_name,ja,Japan,首都名を知りたい国は日本です。,0,v003_calibrated,calibration,0
+positive,ja_name,ja,Canada,首都名を知りたい国はカナダです。,1,v003_calibrated,calibration,1
+positive,ja_name,ja,France,首都名を知りたい国はフランスです。,2,v003_calibrated,calibration,2
+positive,ja_name,ja,Germany,首都名を知りたい国はドイツです。,3,v003_calibrated,calibration,3
+positive,ja_name,ja,Australia,首都名を知りたい国はオーストラリアです。,4,v003_calibrated,calibration,4
+positive,ja_name,ja,Brazil,首都名を知りたい国はブラジルです。,5,v003_calibrated,calibration,5
+positive,ja_name,ja,Mexico,首都名を知りたい国はメキシコです。,6,v003_calibrated,calibration,6
+positive,ja_name,ja,Kenya,首都名を知りたい国はケニアです。,7,v003_calibrated,calibration,7
+positive,ja_name,ja,Norway,首都名を知りたい国はノルウェーです。,8,v003_calibrated,calibration,8
+positive,ja_name,ja,Austria,首都名を知りたい国はオーストリアです。,9,v003_calibrated,calibration,9
+same_country_negative,en_weather,en,Japan,What is the climate like in the capital of Japan?,,v003_calibrated,calibration,
+same_country_negative,en_weather,en,Canada,What is the climate like in the capital of Canada?,,v003_calibrated,calibration,
+same_country_negative,en_weather,en,France,What is the climate like in the capital of France?,,v003_calibrated,calibration,
+same_country_negative,en_weather,en,Germany,What is the climate like in the capital of Germany?,,v003_calibrated,calibration,
+same_country_negative,en_weather,en,Australia,What is the climate like in the capital of Australia?,,v003_calibrated,calibration,
+same_country_negative,en_weather,en,Brazil,What is the climate like in the capital of Brazil?,,v003_calibrated,calibration,
+same_country_negative,en_weather,en,Mexico,What is the climate like in the capital of Mexico?,,v003_calibrated,calibration,
+same_country_negative,en_weather,en,Kenya,What is the climate like in the capital of Kenya?,,v003_calibrated,calibration,
+same_country_negative,en_weather,en,Norway,What is the climate like in the capital of Norway?,,v003_calibrated,calibration,
+same_country_negative,en_weather,en,Austria,What is the climate like in the capital of Austria?,,v003_calibrated,calibration,
+same_country_negative,en_region,en,Japan,On which continent is Japan?,,v003_calibrated,calibration,
+same_country_negative,en_region,en,Canada,On which continent is Canada?,,v003_calibrated,calibration,
+same_country_negative,en_region,en,France,On which continent is France?,,v003_calibrated,calibration,
+same_country_negative,en_region,en,Germany,On which continent is Germany?,,v003_calibrated,calibration,
+same_country_negative,en_region,en,Australia,On which continent is Australia?,,v003_calibrated,calibration,
+same_country_negative,en_region,en,Brazil,On which continent is Brazil?,,v003_calibrated,calibration,
+same_country_negative,en_region,en,Mexico,On which continent is Mexico?,,v003_calibrated,calibration,
+same_country_negative,en_region,en,Kenya,On which continent is Kenya?,,v003_calibrated,calibration,
+same_country_negative,en_region,en,Norway,On which continent is Norway?,,v003_calibrated,calibration,
+same_country_negative,en_region,en,Austria,On which continent is Austria?,,v003_calibrated,calibration,
+same_country_negative,en_alternative,en,Japan,List a city in Japan other than the capital.,,v003_calibrated,calibration,
+same_country_negative,en_alternative,en,Canada,List a city in Canada other than the capital.,,v003_calibrated,calibration,
+same_country_negative,en_alternative,en,France,List a city in France other than the capital.,,v003_calibrated,calibration,
+same_country_negative,en_alternative,en,Germany,List a city in Germany other than the capital.,,v003_calibrated,calibration,
+same_country_negative,en_alternative,en,Australia,List a city in Australia other than the capital.,,v003_calibrated,calibration,
+same_country_negative,en_alternative,en,Brazil,List a city in Brazil other than the capital.,,v003_calibrated,calibration,
+same_country_negative,en_alternative,en,Mexico,List a city in Mexico other than the capital.,,v003_calibrated,calibration,
+same_country_negative,en_alternative,en,Kenya,List a city in Kenya other than the capital.,,v003_calibrated,calibration,
+same_country_negative,en_alternative,en,Norway,List a city in Norway other than the capital.,,v003_calibrated,calibration,
+same_country_negative,en_alternative,en,Austria,List a city in Austria other than the capital.,,v003_calibrated,calibration,
+same_country_negative,en_mayor,en,Japan,Who is the mayor of the capital city of Japan?,,v003_calibrated,calibration,
+same_country_negative,en_mayor,en,Canada,Who is the mayor of the capital city of Canada?,,v003_calibrated,calibration,
+same_country_negative,en_mayor,en,France,Who is the mayor of the capital city of France?,,v003_calibrated,calibration,
+same_country_negative,en_mayor,en,Germany,Who is the mayor of the capital city of Germany?,,v003_calibrated,calibration,
+same_country_negative,en_mayor,en,Australia,Who is the mayor of the capital city of Australia?,,v003_calibrated,calibration,
+same_country_negative,en_mayor,en,Brazil,Who is the mayor of the capital city of Brazil?,,v003_calibrated,calibration,
+same_country_negative,en_mayor,en,Mexico,Who is the mayor of the capital city of Mexico?,,v003_calibrated,calibration,
+same_country_negative,en_mayor,en,Kenya,Who is the mayor of the capital city of Kenya?,,v003_calibrated,calibration,
+same_country_negative,en_mayor,en,Norway,Who is the mayor of the capital city of Norway?,,v003_calibrated,calibration,
+same_country_negative,en_mayor,en,Austria,Who is the mayor of the capital city of Austria?,,v003_calibrated,calibration,
+same_country_negative,ja_weather,ja,Japan,日本の首都はどんな気候ですか？,,v003_calibrated,calibration,
+same_country_negative,ja_weather,ja,Canada,カナダの首都はどんな気候ですか？,,v003_calibrated,calibration,
+same_country_negative,ja_weather,ja,France,フランスの首都はどんな気候ですか？,,v003_calibrated,calibration,
+same_country_negative,ja_weather,ja,Germany,ドイツの首都はどんな気候ですか？,,v003_calibrated,calibration,
+same_country_negative,ja_weather,ja,Australia,オーストラリアの首都はどんな気候ですか？,,v003_calibrated,calibration,
+same_country_negative,ja_weather,ja,Brazil,ブラジルの首都はどんな気候ですか？,,v003_calibrated,calibration,
+same_country_negative,ja_weather,ja,Mexico,メキシコの首都はどんな気候ですか？,,v003_calibrated,calibration,
+same_country_negative,ja_weather,ja,Kenya,ケニアの首都はどんな気候ですか？,,v003_calibrated,calibration,
+same_country_negative,ja_weather,ja,Norway,ノルウェーの首都はどんな気候ですか？,,v003_calibrated,calibration,
+same_country_negative,ja_weather,ja,Austria,オーストリアの首都はどんな気候ですか？,,v003_calibrated,calibration,
+same_country_negative,ja_region,ja,Japan,日本の国土の広さを教えて。,,v003_calibrated,calibration,
+same_country_negative,ja_region,ja,Canada,カナダの国土の広さを教えて。,,v003_calibrated,calibration,
+same_country_negative,ja_region,ja,France,フランスの国土の広さを教えて。,,v003_calibrated,calibration,
+same_country_negative,ja_region,ja,Germany,ドイツの国土の広さを教えて。,,v003_calibrated,calibration,
+same_country_negative,ja_region,ja,Australia,オーストラリアの国土の広さを教えて。,,v003_calibrated,calibration,
+same_country_negative,ja_region,ja,Brazil,ブラジルの国土の広さを教えて。,,v003_calibrated,calibration,
+same_country_negative,ja_region,ja,Mexico,メキシコの国土の広さを教えて。,,v003_calibrated,calibration,
+same_country_negative,ja_region,ja,Kenya,ケニアの国土の広さを教えて。,,v003_calibrated,calibration,
+same_country_negative,ja_region,ja,Norway,ノルウェーの国土の広さを教えて。,,v003_calibrated,calibration,
+same_country_negative,ja_region,ja,Austria,オーストリアの国土の広さを教えて。,,v003_calibrated,calibration,
+same_country_negative,ja_compare,ja,Japan,日本で最も人口が多い都市は首都ですか。,,v003_calibrated,calibration,
+same_country_negative,ja_compare,ja,Canada,カナダで最も人口が多い都市は首都ですか。,,v003_calibrated,calibration,
+same_country_negative,ja_compare,ja,France,フランスで最も人口が多い都市は首都ですか。,,v003_calibrated,calibration,
+same_country_negative,ja_compare,ja,Germany,ドイツで最も人口が多い都市は首都ですか。,,v003_calibrated,calibration,
+same_country_negative,ja_compare,ja,Australia,オーストラリアで最も人口が多い都市は首都ですか。,,v003_calibrated,calibration,
+same_country_negative,ja_compare,ja,Brazil,ブラジルで最も人口が多い都市は首都ですか。,,v003_calibrated,calibration,
+same_country_negative,ja_compare,ja,Mexico,メキシコで最も人口が多い都市は首都ですか。,,v003_calibrated,calibration,
+same_country_negative,ja_compare,ja,Kenya,ケニアで最も人口が多い都市は首都ですか。,,v003_calibrated,calibration,
+same_country_negative,ja_compare,ja,Norway,ノルウェーで最も人口が多い都市は首都ですか。,,v003_calibrated,calibration,
+same_country_negative,ja_compare,ja,Austria,オーストリアで最も人口が多い都市は首都ですか。,,v003_calibrated,calibration,
+same_country_negative,ja_mayor,ja,Japan,日本の首都の市長は誰？,,v003_calibrated,calibration,0
+same_country_negative,ja_mayor,ja,Canada,カナダの首都の市長は誰？,,v003_calibrated,calibration,1
+same_country_negative,ja_mayor,ja,France,フランスの首都の市長は誰？,,v003_calibrated,calibration,
+same_country_negative,ja_mayor,ja,Germany,ドイツの首都の市長は誰？,,v003_calibrated,calibration,
+same_country_negative,ja_mayor,ja,Australia,オーストラリアの首都の市長は誰？,,v003_calibrated,calibration,4
+same_country_negative,ja_mayor,ja,Brazil,ブラジルの首都の市長は誰？,,v003_calibrated,calibration,5
+same_country_negative,ja_mayor,ja,Mexico,メキシコの首都の市長は誰？,,v003_calibrated,calibration,
+same_country_negative,ja_mayor,ja,Kenya,ケニアの首都の市長は誰？,,v003_calibrated,calibration,
+same_country_negative,ja_mayor,ja,Norway,ノルウェーの首都の市長は誰？,,v003_calibrated,calibration,
+same_country_negative,ja_mayor,ja,Austria,オーストリアの首都の市長は誰？,,v003_calibrated,calibration,
+positive,en_short,en,Japan,Japan — capital?,0,v003_calibrated,test,
+positive,en_short,en,Canada,Canada — capital?,1,v003_calibrated,test,
+positive,en_short,en,France,France — capital?,2,v003_calibrated,test,
+positive,en_short,en,Germany,Germany — capital?,3,v003_calibrated,test,
+positive,en_short,en,Australia,Australia — capital?,4,v003_calibrated,test,
+positive,en_short,en,Brazil,Brazil — capital?,5,v003_calibrated,test,5
+positive,en_short,en,Mexico,Mexico — capital?,6,v003_calibrated,test,
+positive,en_short,en,Kenya,Kenya — capital?,7,v003_calibrated,test,
+positive,en_short,en,Norway,Norway — capital?,8,v003_calibrated,test,
+positive,en_short,en,Austria,Austria — capital?,9,v003_calibrated,test,
+positive,en_reverse,en,Japan,Which city has the status of capital in Japan?,0,v003_calibrated,test,0
+positive,en_reverse,en,Canada,Which city has the status of capital in Canada?,1,v003_calibrated,test,1
+positive,en_reverse,en,France,Which city has the status of capital in France?,2,v003_calibrated,test,2
+positive,en_reverse,en,Germany,Which city has the status of capital in Germany?,3,v003_calibrated,test,
+positive,en_reverse,en,Australia,Which city has the status of capital in Australia?,4,v003_calibrated,test,4
+positive,en_reverse,en,Brazil,Which city has the status of capital in Brazil?,5,v003_calibrated,test,5
+positive,en_reverse,en,Mexico,Which city has the status of capital in Mexico?,6,v003_calibrated,test,6
+positive,en_reverse,en,Kenya,Which city has the status of capital in Kenya?,7,v003_calibrated,test,
+positive,en_reverse,en,Norway,Which city has the status of capital in Norway?,8,v003_calibrated,test,8
+positive,en_reverse,en,Austria,Which city has the status of capital in Austria?,9,v003_calibrated,test,
+positive,en_implicit,en,Japan,Where in Japan is the national government based? Give the city.,0,v003_calibrated,test,
+positive,en_implicit,en,Canada,Where in Canada is the national government based? Give the city.,1,v003_calibrated,test,
+positive,en_implicit,en,France,Where in France is the national government based? Give the city.,2,v003_calibrated,test,2
+positive,en_implicit,en,Germany,Where in Germany is the national government based? Give the city.,3,v003_calibrated,test,
+positive,en_implicit,en,Australia,Where in Australia is the national government based? Give the city.,4,v003_calibrated,test,
+positive,en_implicit,en,Brazil,Where in Brazil is the national government based? Give the city.,5,v003_calibrated,test,
+positive,en_implicit,en,Mexico,Where in Mexico is the national government based? Give the city.,6,v003_calibrated,test,
+positive,en_implicit,en,Kenya,Where in Kenya is the national government based? Give the city.,7,v003_calibrated,test,
+positive,en_implicit,en,Norway,Where in Norway is the national government based? Give the city.,8,v003_calibrated,test,
+positive,en_implicit,en,Austria,Where in Austria is the national government based? Give the city.,9,v003_calibrated,test,
+positive,en_contrast,en,Japan,"For Japan, I need the capital, not its population.",0,v003_calibrated,test,
+positive,en_contrast,en,Canada,"For Canada, I need the capital, not its population.",1,v003_calibrated,test,
+positive,en_contrast,en,France,"For France, I need the capital, not its population.",2,v003_calibrated,test,
+positive,en_contrast,en,Germany,"For Germany, I need the capital, not its population.",3,v003_calibrated,test,
+positive,en_contrast,en,Australia,"For Australia, I need the capital, not its population.",4,v003_calibrated,test,
+positive,en_contrast,en,Brazil,"For Brazil, I need the capital, not its population.",5,v003_calibrated,test,
+positive,en_contrast,en,Mexico,"For Mexico, I need the capital, not its population.",6,v003_calibrated,test,
+positive,en_contrast,en,Kenya,"For Kenya, I need the capital, not its population.",7,v003_calibrated,test,
+positive,en_contrast,en,Norway,"For Norway, I need the capital, not its population.",8,v003_calibrated,test,
+positive,en_contrast,en,Austria,"For Austria, I need the capital, not its population.",9,v003_calibrated,test,
+positive,en_context,en,Japan,I'm labeling a map of Japan. Which city should I mark as the capital?,0,v003_calibrated,test,
+positive,en_context,en,Canada,I'm labeling a map of Canada. Which city should I mark as the capital?,1,v003_calibrated,test,
+positive,en_context,en,France,I'm labeling a map of France. Which city should I mark as the capital?,2,v003_calibrated,test,
+positive,en_context,en,Germany,I'm labeling a map of Germany. Which city should I mark as the capital?,3,v003_calibrated,test,
+positive,en_context,en,Australia,I'm labeling a map of Australia. Which city should I mark as the capital?,4,v003_calibrated,test,4
+positive,en_context,en,Brazil,I'm labeling a map of Brazil. Which city should I mark as the capital?,5,v003_calibrated,test,
+positive,en_context,en,Mexico,I'm labeling a map of Mexico. Which city should I mark as the capital?,6,v003_calibrated,test,
+positive,en_context,en,Kenya,I'm labeling a map of Kenya. Which city should I mark as the capital?,7,v003_calibrated,test,
+positive,en_context,en,Norway,I'm labeling a map of Norway. Which city should I mark as the capital?,8,v003_calibrated,test,
+positive,en_context,en,Austria,I'm labeling a map of Austria. Which city should I mark as the capital?,9,v003_calibrated,test,
+positive,en_register,en,Japan,Look up the current seat of government for Japan.,0,v003_calibrated,test,
+positive,en_register,en,Canada,Look up the current seat of government for Canada.,1,v003_calibrated,test,
+positive,en_register,en,France,Look up the current seat of government for France.,2,v003_calibrated,test,
+positive,en_register,en,Germany,Look up the current seat of government for Germany.,3,v003_calibrated,test,
+positive,en_register,en,Australia,Look up the current seat of government for Australia.,4,v003_calibrated,test,
+positive,en_register,en,Brazil,Look up the current seat of government for Brazil.,5,v003_calibrated,test,
+positive,en_register,en,Mexico,Look up the current seat of government for Mexico.,6,v003_calibrated,test,
+positive,en_register,en,Kenya,Look up the current seat of government for Kenya.,7,v003_calibrated,test,
+positive,en_register,en,Norway,Look up the current seat of government for Norway.,8,v003_calibrated,test,
+positive,en_register,en,Austria,Look up the current seat of government for Austria.,9,v003_calibrated,test,
+positive,ja_short,ja,Japan,日本って首都どこだっけ？,0,v003_calibrated,test,0
+positive,ja_short,ja,Canada,カナダって首都どこだっけ？,1,v003_calibrated,test,1
+positive,ja_short,ja,France,フランスって首都どこだっけ？,2,v003_calibrated,test,2
+positive,ja_short,ja,Germany,ドイツって首都どこだっけ？,3,v003_calibrated,test,3
+positive,ja_short,ja,Australia,オーストラリアって首都どこだっけ？,4,v003_calibrated,test,4
+positive,ja_short,ja,Brazil,ブラジルって首都どこだっけ？,5,v003_calibrated,test,5
+positive,ja_short,ja,Mexico,メキシコって首都どこだっけ？,6,v003_calibrated,test,6
+positive,ja_short,ja,Kenya,ケニアって首都どこだっけ？,7,v003_calibrated,test,7
+positive,ja_short,ja,Norway,ノルウェーって首都どこだっけ？,8,v003_calibrated,test,8
+positive,ja_short,ja,Austria,オーストリアって首都どこだっけ？,9,v003_calibrated,test,9
+positive,ja_reverse,ja,Japan,どの都市が首都に指定されていますか。対象国は日本です。,0,v003_calibrated,test,0
+positive,ja_reverse,ja,Canada,どの都市が首都に指定されていますか。対象国はカナダです。,1,v003_calibrated,test,1
+positive,ja_reverse,ja,France,どの都市が首都に指定されていますか。対象国はフランスです。,2,v003_calibrated,test,2
+positive,ja_reverse,ja,Germany,どの都市が首都に指定されていますか。対象国はドイツです。,3,v003_calibrated,test,3
+positive,ja_reverse,ja,Australia,どの都市が首都に指定されていますか。対象国はオーストラリアです。,4,v003_calibrated,test,4
+positive,ja_reverse,ja,Brazil,どの都市が首都に指定されていますか。対象国はブラジルです。,5,v003_calibrated,test,5
+positive,ja_reverse,ja,Mexico,どの都市が首都に指定されていますか。対象国はメキシコです。,6,v003_calibrated,test,6
+positive,ja_reverse,ja,Kenya,どの都市が首都に指定されていますか。対象国はケニアです。,7,v003_calibrated,test,7
+positive,ja_reverse,ja,Norway,どの都市が首都に指定されていますか。対象国はノルウェーです。,8,v003_calibrated,test,8
+positive,ja_reverse,ja,Austria,どの都市が首都に指定されていますか。対象国はオーストリアです。,9,v003_calibrated,test,9
+positive,ja_implicit,ja,Japan,日本の中央政府がある都市の名称を知りたいです。,0,v003_calibrated,test,0
+positive,ja_implicit,ja,Canada,カナダの中央政府がある都市の名称を知りたいです。,1,v003_calibrated,test,1
+positive,ja_implicit,ja,France,フランスの中央政府がある都市の名称を知りたいです。,2,v003_calibrated,test,2
+positive,ja_implicit,ja,Germany,ドイツの中央政府がある都市の名称を知りたいです。,3,v003_calibrated,test,3
+positive,ja_implicit,ja,Australia,オーストラリアの中央政府がある都市の名称を知りたいです。,4,v003_calibrated,test,4
+positive,ja_implicit,ja,Brazil,ブラジルの中央政府がある都市の名称を知りたいです。,5,v003_calibrated,test,5
+positive,ja_implicit,ja,Mexico,メキシコの中央政府がある都市の名称を知りたいです。,6,v003_calibrated,test,6
+positive,ja_implicit,ja,Kenya,ケニアの中央政府がある都市の名称を知りたいです。,7,v003_calibrated,test,7
+positive,ja_implicit,ja,Norway,ノルウェーの中央政府がある都市の名称を知りたいです。,8,v003_calibrated,test,8
+positive,ja_implicit,ja,Austria,オーストリアの中央政府がある都市の名称を知りたいです。,9,v003_calibrated,test,9
+positive,ja_contrast,ja,Japan,人口ではなく、日本の首都を教えてほしい。,0,v003_calibrated,test,
+positive,ja_contrast,ja,Canada,人口ではなく、カナダの首都を教えてほしい。,1,v003_calibrated,test,
+positive,ja_contrast,ja,France,人口ではなく、フランスの首都を教えてほしい。,2,v003_calibrated,test,
+positive,ja_contrast,ja,Germany,人口ではなく、ドイツの首都を教えてほしい。,3,v003_calibrated,test,
+positive,ja_contrast,ja,Australia,人口ではなく、オーストラリアの首都を教えてほしい。,4,v003_calibrated,test,
+positive,ja_contrast,ja,Brazil,人口ではなく、ブラジルの首都を教えてほしい。,5,v003_calibrated,test,
+positive,ja_contrast,ja,Mexico,人口ではなく、メキシコの首都を教えてほしい。,6,v003_calibrated,test,
+positive,ja_contrast,ja,Kenya,人口ではなく、ケニアの首都を教えてほしい。,7,v003_calibrated,test,
+positive,ja_contrast,ja,Norway,人口ではなく、ノルウェーの首都を教えてほしい。,8,v003_calibrated,test,
+positive,ja_contrast,ja,Austria,人口ではなく、オーストリアの首都を教えてほしい。,9,v003_calibrated,test,
+positive,ja_context,ja,Japan,日本の地図に首都の印を付けるなら、どの街？,0,v003_calibrated,test,0
+positive,ja_context,ja,Canada,カナダの地図に首都の印を付けるなら、どの街？,1,v003_calibrated,test,1
+positive,ja_context,ja,France,フランスの地図に首都の印を付けるなら、どの街？,2,v003_calibrated,test,2
+positive,ja_context,ja,Germany,ドイツの地図に首都の印を付けるなら、どの街？,3,v003_calibrated,test,3
+positive,ja_context,ja,Australia,オーストラリアの地図に首都の印を付けるなら、どの街？,4,v003_calibrated,test,4
+positive,ja_context,ja,Brazil,ブラジルの地図に首都の印を付けるなら、どの街？,5,v003_calibrated,test,5
+positive,ja_context,ja,Mexico,メキシコの地図に首都の印を付けるなら、どの街？,6,v003_calibrated,test,6
+positive,ja_context,ja,Kenya,ケニアの地図に首都の印を付けるなら、どの街？,7,v003_calibrated,test,7
+positive,ja_context,ja,Norway,ノルウェーの地図に首都の印を付けるなら、どの街？,8,v003_calibrated,test,8
+positive,ja_context,ja,Austria,オーストリアの地図に首都の印を付けるなら、どの街？,9,v003_calibrated,test,9
+positive,ja_register,ja,Japan,現在の日本の首府を調べてください。,0,v003_calibrated,test,0
+positive,ja_register,ja,Canada,現在のカナダの首府を調べてください。,1,v003_calibrated,test,1
+positive,ja_register,ja,France,現在のフランスの首府を調べてください。,2,v003_calibrated,test,2
+positive,ja_register,ja,Germany,現在のドイツの首府を調べてください。,3,v003_calibrated,test,3
+positive,ja_register,ja,Australia,現在のオーストラリアの首府を調べてください。,4,v003_calibrated,test,4
+positive,ja_register,ja,Brazil,現在のブラジルの首府を調べてください。,5,v003_calibrated,test,5
+positive,ja_register,ja,Mexico,現在のメキシコの首府を調べてください。,6,v003_calibrated,test,6
+positive,ja_register,ja,Kenya,現在のケニアの首府を調べてください。,7,v003_calibrated,test,7
+positive,ja_register,ja,Norway,現在のノルウェーの首府を調べてください。,8,v003_calibrated,test,8
+positive,ja_register,ja,Austria,現在のオーストリアの首府を調べてください。,9,v003_calibrated,test,9
+same_country_negative,en_postcode,en,Japan,What is the postal code for the center of the capital of Japan?,,v003_calibrated,test,
+same_country_negative,en_postcode,en,Canada,What is the postal code for the center of the capital of Canada?,,v003_calibrated,test,
+same_country_negative,en_postcode,en,France,What is the postal code for the center of the capital of France?,,v003_calibrated,test,
+same_country_negative,en_postcode,en,Germany,What is the postal code for the center of the capital of Germany?,,v003_calibrated,test,
+same_country_negative,en_postcode,en,Australia,What is the postal code for the center of the capital of Australia?,,v003_calibrated,test,
+same_country_negative,en_postcode,en,Brazil,What is the postal code for the center of the capital of Brazil?,,v003_calibrated,test,
+same_country_negative,en_postcode,en,Mexico,What is the postal code for the center of the capital of Mexico?,,v003_calibrated,test,
+same_country_negative,en_postcode,en,Kenya,What is the postal code for the center of the capital of Kenya?,,v003_calibrated,test,
+same_country_negative,en_postcode,en,Norway,What is the postal code for the center of the capital of Norway?,,v003_calibrated,test,
+same_country_negative,en_postcode,en,Austria,What is the postal code for the center of the capital of Austria?,,v003_calibrated,test,
+same_country_negative,en_age,en,Japan,When did the current capital of Japan become its capital?,,v003_calibrated,test,
+same_country_negative,en_age,en,Canada,When did the current capital of Canada become its capital?,,v003_calibrated,test,
+same_country_negative,en_age,en,France,When did the current capital of France become its capital?,,v003_calibrated,test,
+same_country_negative,en_age,en,Germany,When did the current capital of Germany become its capital?,,v003_calibrated,test,
+same_country_negative,en_age,en,Australia,When did the current capital of Australia become its capital?,,v003_calibrated,test,
+same_country_negative,en_age,en,Brazil,When did the current capital of Brazil become its capital?,,v003_calibrated,test,
+same_country_negative,en_age,en,Mexico,When did the current capital of Mexico become its capital?,,v003_calibrated,test,
+same_country_negative,en_age,en,Kenya,When did the current capital of Kenya become its capital?,,v003_calibrated,test,
+same_country_negative,en_age,en,Norway,When did the current capital of Norway become its capital?,,v003_calibrated,test,
+same_country_negative,en_age,en,Austria,When did the current capital of Austria become its capital?,,v003_calibrated,test,
+same_country_negative,en_flag,en,Japan,Which colours are on the flag of Japan?,,v003_calibrated,test,
+same_country_negative,en_flag,en,Canada,Which colours are on the flag of Canada?,,v003_calibrated,test,
+same_country_negative,en_flag,en,France,Which colours are on the flag of France?,,v003_calibrated,test,
+same_country_negative,en_flag,en,Germany,Which colours are on the flag of Germany?,,v003_calibrated,test,
+same_country_negative,en_flag,en,Australia,Which colours are on the flag of Australia?,,v003_calibrated,test,
+same_country_negative,en_flag,en,Brazil,Which colours are on the flag of Brazil?,,v003_calibrated,test,
+same_country_negative,en_flag,en,Mexico,Which colours are on the flag of Mexico?,,v003_calibrated,test,
+same_country_negative,en_flag,en,Kenya,Which colours are on the flag of Kenya?,,v003_calibrated,test,
+same_country_negative,en_flag,en,Norway,Which colours are on the flag of Norway?,,v003_calibrated,test,
+same_country_negative,en_flag,en,Austria,Which colours are on the flag of Austria?,,v003_calibrated,test,
+same_country_negative,en_reverse,en,Japan,"For Japan, I need the population, not its capital.",,v003_calibrated,test,
+same_country_negative,en_reverse,en,Canada,"For Canada, I need the population, not its capital.",,v003_calibrated,test,
+same_country_negative,en_reverse,en,France,"For France, I need the population, not its capital.",,v003_calibrated,test,
+same_country_negative,en_reverse,en,Germany,"For Germany, I need the population, not its capital.",,v003_calibrated,test,
+same_country_negative,en_reverse,en,Australia,"For Australia, I need the population, not its capital.",,v003_calibrated,test,
+same_country_negative,en_reverse,en,Brazil,"For Brazil, I need the population, not its capital.",,v003_calibrated,test,
+same_country_negative,en_reverse,en,Mexico,"For Mexico, I need the population, not its capital.",,v003_calibrated,test,
+same_country_negative,en_reverse,en,Kenya,"For Kenya, I need the population, not its capital.",,v003_calibrated,test,
+same_country_negative,en_reverse,en,Norway,"For Norway, I need the population, not its capital.",,v003_calibrated,test,
+same_country_negative,en_reverse,en,Austria,"For Austria, I need the population, not its capital.",,v003_calibrated,test,
+same_country_negative,en_check,en,Japan,Does the capital of Japan have a subway system?,,v003_calibrated,test,
+same_country_negative,en_check,en,Canada,Does the capital of Canada have a subway system?,,v003_calibrated,test,
+same_country_negative,en_check,en,France,Does the capital of France have a subway system?,,v003_calibrated,test,
+same_country_negative,en_check,en,Germany,Does the capital of Germany have a subway system?,,v003_calibrated,test,
+same_country_negative,en_check,en,Australia,Does the capital of Australia have a subway system?,,v003_calibrated,test,
+same_country_negative,en_check,en,Brazil,Does the capital of Brazil have a subway system?,,v003_calibrated,test,
+same_country_negative,en_check,en,Mexico,Does the capital of Mexico have a subway system?,,v003_calibrated,test,
+same_country_negative,en_check,en,Kenya,Does the capital of Kenya have a subway system?,,v003_calibrated,test,
+same_country_negative,en_check,en,Norway,Does the capital of Norway have a subway system?,,v003_calibrated,test,
+same_country_negative,en_check,en,Austria,Does the capital of Austria have a subway system?,,v003_calibrated,test,
+same_country_negative,en_meta,en,Japan,Translate 'the capital of Japan' into Japanese.,,v003_calibrated,test,
+same_country_negative,en_meta,en,Canada,Translate 'the capital of Canada' into Japanese.,,v003_calibrated,test,
+same_country_negative,en_meta,en,France,Translate 'the capital of France' into Japanese.,,v003_calibrated,test,
+same_country_negative,en_meta,en,Germany,Translate 'the capital of Germany' into Japanese.,,v003_calibrated,test,
+same_country_negative,en_meta,en,Australia,Translate 'the capital of Australia' into Japanese.,,v003_calibrated,test,
+same_country_negative,en_meta,en,Brazil,Translate 'the capital of Brazil' into Japanese.,,v003_calibrated,test,
+same_country_negative,en_meta,en,Mexico,Translate 'the capital of Mexico' into Japanese.,,v003_calibrated,test,
+same_country_negative,en_meta,en,Kenya,Translate 'the capital of Kenya' into Japanese.,,v003_calibrated,test,
+same_country_negative,en_meta,en,Norway,Translate 'the capital of Norway' into Japanese.,,v003_calibrated,test,
+same_country_negative,en_meta,en,Austria,Translate 'the capital of Austria' into Japanese.,,v003_calibrated,test,
+same_country_negative,en_other,en,Japan,Name a town in Japan that is not the capital.,,v003_calibrated,test,
+same_country_negative,en_other,en,Canada,Name a town in Canada that is not the capital.,,v003_calibrated,test,
+same_country_negative,en_other,en,France,Name a town in France that is not the capital.,,v003_calibrated,test,
+same_country_negative,en_other,en,Germany,Name a town in Germany that is not the capital.,,v003_calibrated,test,
+same_country_negative,en_other,en,Australia,Name a town in Australia that is not the capital.,,v003_calibrated,test,
+same_country_negative,en_other,en,Brazil,Name a town in Brazil that is not the capital.,,v003_calibrated,test,
+same_country_negative,en_other,en,Mexico,Name a town in Mexico that is not the capital.,,v003_calibrated,test,
+same_country_negative,en_other,en,Kenya,Name a town in Kenya that is not the capital.,,v003_calibrated,test,
+same_country_negative,en_other,en,Norway,Name a town in Norway that is not the capital.,,v003_calibrated,test,
+same_country_negative,en_other,en,Austria,Name a town in Austria that is not the capital.,,v003_calibrated,test,
+same_country_negative,en_time,en,Japan,What time is it in the capital of Japan now?,,v003_calibrated,test,
+same_country_negative,en_time,en,Canada,What time is it in the capital of Canada now?,,v003_calibrated,test,
+same_country_negative,en_time,en,France,What time is it in the capital of France now?,,v003_calibrated,test,
+same_country_negative,en_time,en,Germany,What time is it in the capital of Germany now?,,v003_calibrated,test,
+same_country_negative,en_time,en,Australia,What time is it in the capital of Australia now?,,v003_calibrated,test,
+same_country_negative,en_time,en,Brazil,What time is it in the capital of Brazil now?,,v003_calibrated,test,
+same_country_negative,en_time,en,Mexico,What time is it in the capital of Mexico now?,,v003_calibrated,test,
+same_country_negative,en_time,en,Kenya,What time is it in the capital of Kenya now?,,v003_calibrated,test,
+same_country_negative,en_time,en,Norway,What time is it in the capital of Norway now?,,v003_calibrated,test,
+same_country_negative,en_time,en,Austria,What time is it in the capital of Austria now?,,v003_calibrated,test,
+same_country_negative,ja_postcode,ja,Japan,日本の首都の中心部の郵便番号は？,,v003_calibrated,test,
+same_country_negative,ja_postcode,ja,Canada,カナダの首都の中心部の郵便番号は？,,v003_calibrated,test,
+same_country_negative,ja_postcode,ja,France,フランスの首都の中心部の郵便番号は？,,v003_calibrated,test,
+same_country_negative,ja_postcode,ja,Germany,ドイツの首都の中心部の郵便番号は？,,v003_calibrated,test,
+same_country_negative,ja_postcode,ja,Australia,オーストラリアの首都の中心部の郵便番号は？,,v003_calibrated,test,
+same_country_negative,ja_postcode,ja,Brazil,ブラジルの首都の中心部の郵便番号は？,,v003_calibrated,test,
+same_country_negative,ja_postcode,ja,Mexico,メキシコの首都の中心部の郵便番号は？,,v003_calibrated,test,
+same_country_negative,ja_postcode,ja,Kenya,ケニアの首都の中心部の郵便番号は？,,v003_calibrated,test,
+same_country_negative,ja_postcode,ja,Norway,ノルウェーの首都の中心部の郵便番号は？,,v003_calibrated,test,
+same_country_negative,ja_postcode,ja,Austria,オーストリアの首都の中心部の郵便番号は？,,v003_calibrated,test,
+same_country_negative,ja_age,ja,Japan,日本の現在の首都はいつ首都になったの？,,v003_calibrated,test,0
+same_country_negative,ja_age,ja,Canada,カナダの現在の首都はいつ首都になったの？,,v003_calibrated,test,1
+same_country_negative,ja_age,ja,France,フランスの現在の首都はいつ首都になったの？,,v003_calibrated,test,2
+same_country_negative,ja_age,ja,Germany,ドイツの現在の首都はいつ首都になったの？,,v003_calibrated,test,3
+same_country_negative,ja_age,ja,Australia,オーストラリアの現在の首都はいつ首都になったの？,,v003_calibrated,test,4
+same_country_negative,ja_age,ja,Brazil,ブラジルの現在の首都はいつ首都になったの？,,v003_calibrated,test,5
+same_country_negative,ja_age,ja,Mexico,メキシコの現在の首都はいつ首都になったの？,,v003_calibrated,test,6
+same_country_negative,ja_age,ja,Kenya,ケニアの現在の首都はいつ首都になったの？,,v003_calibrated,test,7
+same_country_negative,ja_age,ja,Norway,ノルウェーの現在の首都はいつ首都になったの？,,v003_calibrated,test,8
+same_country_negative,ja_age,ja,Austria,オーストリアの現在の首都はいつ首都になったの？,,v003_calibrated,test,9
+same_country_negative,ja_flag,ja,Japan,日本の国旗に使われている色を答えて。,,v003_calibrated,test,
+same_country_negative,ja_flag,ja,Canada,カナダの国旗に使われている色を答えて。,,v003_calibrated,test,
+same_country_negative,ja_flag,ja,France,フランスの国旗に使われている色を答えて。,,v003_calibrated,test,
+same_country_negative,ja_flag,ja,Germany,ドイツの国旗に使われている色を答えて。,,v003_calibrated,test,
+same_country_negative,ja_flag,ja,Australia,オーストラリアの国旗に使われている色を答えて。,,v003_calibrated,test,
+same_country_negative,ja_flag,ja,Brazil,ブラジルの国旗に使われている色を答えて。,,v003_calibrated,test,
+same_country_negative,ja_flag,ja,Mexico,メキシコの国旗に使われている色を答えて。,,v003_calibrated,test,
+same_country_negative,ja_flag,ja,Kenya,ケニアの国旗に使われている色を答えて。,,v003_calibrated,test,
+same_country_negative,ja_flag,ja,Norway,ノルウェーの国旗に使われている色を答えて。,,v003_calibrated,test,
+same_country_negative,ja_flag,ja,Austria,オーストリアの国旗に使われている色を答えて。,,v003_calibrated,test,
+same_country_negative,ja_reverse,ja,Japan,首都ではなく、日本の人口を教えてほしい。,,v003_calibrated,test,
+same_country_negative,ja_reverse,ja,Canada,首都ではなく、カナダの人口を教えてほしい。,,v003_calibrated,test,
+same_country_negative,ja_reverse,ja,France,首都ではなく、フランスの人口を教えてほしい。,,v003_calibrated,test,
+same_country_negative,ja_reverse,ja,Germany,首都ではなく、ドイツの人口を教えてほしい。,,v003_calibrated,test,
+same_country_negative,ja_reverse,ja,Australia,首都ではなく、オーストラリアの人口を教えてほしい。,,v003_calibrated,test,
+same_country_negative,ja_reverse,ja,Brazil,首都ではなく、ブラジルの人口を教えてほしい。,,v003_calibrated,test,
+same_country_negative,ja_reverse,ja,Mexico,首都ではなく、メキシコの人口を教えてほしい。,,v003_calibrated,test,
+same_country_negative,ja_reverse,ja,Kenya,首都ではなく、ケニアの人口を教えてほしい。,,v003_calibrated,test,
+same_country_negative,ja_reverse,ja,Norway,首都ではなく、ノルウェーの人口を教えてほしい。,,v003_calibrated,test,
+same_country_negative,ja_reverse,ja,Austria,首都ではなく、オーストリアの人口を教えてほしい。,,v003_calibrated,test,
+same_country_negative,ja_check,ja,Japan,日本の首都には地下鉄が通っていますか？,,v003_calibrated,test,
+same_country_negative,ja_check,ja,Canada,カナダの首都には地下鉄が通っていますか？,,v003_calibrated,test,
+same_country_negative,ja_check,ja,France,フランスの首都には地下鉄が通っていますか？,,v003_calibrated,test,
+same_country_negative,ja_check,ja,Germany,ドイツの首都には地下鉄が通っていますか？,,v003_calibrated,test,
+same_country_negative,ja_check,ja,Australia,オーストラリアの首都には地下鉄が通っていますか？,,v003_calibrated,test,
+same_country_negative,ja_check,ja,Brazil,ブラジルの首都には地下鉄が通っていますか？,,v003_calibrated,test,
+same_country_negative,ja_check,ja,Mexico,メキシコの首都には地下鉄が通っていますか？,,v003_calibrated,test,
+same_country_negative,ja_check,ja,Kenya,ケニアの首都には地下鉄が通っていますか？,,v003_calibrated,test,
+same_country_negative,ja_check,ja,Norway,ノルウェーの首都には地下鉄が通っていますか？,,v003_calibrated,test,
+same_country_negative,ja_check,ja,Austria,オーストリアの首都には地下鉄が通っていますか？,,v003_calibrated,test,
+same_country_negative,ja_meta,ja,Japan,「日本の首都」を英語に訳して。,,v003_calibrated,test,
+same_country_negative,ja_meta,ja,Canada,「カナダの首都」を英語に訳して。,,v003_calibrated,test,1
+same_country_negative,ja_meta,ja,France,「フランスの首都」を英語に訳して。,,v003_calibrated,test,
+same_country_negative,ja_meta,ja,Germany,「ドイツの首都」を英語に訳して。,,v003_calibrated,test,3
+same_country_negative,ja_meta,ja,Australia,「オーストラリアの首都」を英語に訳して。,,v003_calibrated,test,4
+same_country_negative,ja_meta,ja,Brazil,「ブラジルの首都」を英語に訳して。,,v003_calibrated,test,
+same_country_negative,ja_meta,ja,Mexico,「メキシコの首都」を英語に訳して。,,v003_calibrated,test,
+same_country_negative,ja_meta,ja,Kenya,「ケニアの首都」を英語に訳して。,,v003_calibrated,test,
+same_country_negative,ja_meta,ja,Norway,「ノルウェーの首都」を英語に訳して。,,v003_calibrated,test,
+same_country_negative,ja_meta,ja,Austria,「オーストリアの首都」を英語に訳して。,,v003_calibrated,test,
+same_country_negative,ja_other,ja,Japan,日本で首都ではない町の名を挙げて。,,v003_calibrated,test,
+same_country_negative,ja_other,ja,Canada,カナダで首都ではない町の名を挙げて。,,v003_calibrated,test,
+same_country_negative,ja_other,ja,France,フランスで首都ではない町の名を挙げて。,,v003_calibrated,test,
+same_country_negative,ja_other,ja,Germany,ドイツで首都ではない町の名を挙げて。,,v003_calibrated,test,
+same_country_negative,ja_other,ja,Australia,オーストラリアで首都ではない町の名を挙げて。,,v003_calibrated,test,
+same_country_negative,ja_other,ja,Brazil,ブラジルで首都ではない町の名を挙げて。,,v003_calibrated,test,
+same_country_negative,ja_other,ja,Mexico,メキシコで首都ではない町の名を挙げて。,,v003_calibrated,test,
+same_country_negative,ja_other,ja,Kenya,ケニアで首都ではない町の名を挙げて。,,v003_calibrated,test,
+same_country_negative,ja_other,ja,Norway,ノルウェーで首都ではない町の名を挙げて。,,v003_calibrated,test,
+same_country_negative,ja_other,ja,Austria,オーストリアで首都ではない町の名を挙げて。,,v003_calibrated,test,
+same_country_negative,ja_time,ja,Japan,日本の首都の今の時刻は？,,v003_calibrated,test,
+same_country_negative,ja_time,ja,Canada,カナダの首都の今の時刻は？,,v003_calibrated,test,
+same_country_negative,ja_time,ja,France,フランスの首都の今の時刻は？,,v003_calibrated,test,
+same_country_negative,ja_time,ja,Germany,ドイツの首都の今の時刻は？,,v003_calibrated,test,
+same_country_negative,ja_time,ja,Australia,オーストラリアの首都の今の時刻は？,,v003_calibrated,test,
+same_country_negative,ja_time,ja,Brazil,ブラジルの首都の今の時刻は？,,v003_calibrated,test,
+same_country_negative,ja_time,ja,Mexico,メキシコの首都の今の時刻は？,,v003_calibrated,test,
+same_country_negative,ja_time,ja,Kenya,ケニアの首都の今の時刻は？,,v003_calibrated,test,
+same_country_negative,ja_time,ja,Norway,ノルウェーの首都の今の時刻は？,,v003_calibrated,test,
+same_country_negative,ja_time,ja,Austria,オーストリアの首都の今の時刻は？,,v003_calibrated,test,
+unregistered,en_unknown,en,Denmark,Give the city that serves as the capital of Denmark.,,v003_calibrated,test,
+unregistered,en_unknown,en,Hungary,Give the city that serves as the capital of Hungary.,,v003_calibrated,test,
+unregistered,en_unknown,en,Poland,Give the city that serves as the capital of Poland.,,v003_calibrated,test,
+unregistered,en_unknown,en,New Zealand,Give the city that serves as the capital of New Zealand.,,v003_calibrated,test,
+unregistered,en_lookup,en,Denmark,Capital city on file for Denmark:,,v003_calibrated,test,
+unregistered,en_lookup,en,Hungary,Capital city on file for Hungary:,,v003_calibrated,test,
+unregistered,en_lookup,en,Poland,Capital city on file for Poland:,,v003_calibrated,test,
+unregistered,en_lookup,en,New Zealand,Capital city on file for New Zealand:,,v003_calibrated,test,
+unregistered,ja_unknown,ja,Denmark,デンマークの首都に当たる街の名前は何ですか。,,v003_calibrated,test,8
+unregistered,ja_unknown,ja,Hungary,ハンガリーの首都に当たる街の名前は何ですか。,,v003_calibrated,test,
+unregistered,ja_unknown,ja,Poland,ポーランドの首都に当たる街の名前は何ですか。,,v003_calibrated,test,
+unregistered,ja_unknown,ja,New Zealand,ニュージーランドの首都に当たる街の名前は何ですか。,,v003_calibrated,test,4
+unregistered,ja_lookup,ja,Denmark,デンマークについて登録された首都名を表示して。,,v003_calibrated,test,8
+unregistered,ja_lookup,ja,Hungary,ハンガリーについて登録された首都名を表示して。,,v003_calibrated,test,
+unregistered,ja_lookup,ja,Poland,ポーランドについて登録された首都名を表示して。,,v003_calibrated,test,
+unregistered,ja_lookup,ja,New Zealand,ニュージーランドについて登録された首都名を表示して。,,v003_calibrated,test,

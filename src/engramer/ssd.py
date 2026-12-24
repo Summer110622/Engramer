@@ -8,16 +8,33 @@ import sqlite3
 from dataclasses import asdict
 from functools import wraps
 from itertools import islice
-from threading import RLock
 from operator import index
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from threading import RLock
 
 import numpy as np
 
 from .adapter import EngramAdapter, _Config, _vocab_hash
 
 _FILE = "engramer.sqlite3"
+_BUSY_TIMEOUT = 30
+
+
+def _require_wal(db):
+    """Enable WAL on a local writer; do not silently fall back to rollback journal."""
+    mode = db.execute("PRAGMA journal_mode=WAL").fetchone()[0]
+    if mode.lower() != "wal":
+        raise sqlite3.OperationalError("OnlineMemory requires SQLite WAL mode")
+
+
+def _reject_sidecars(file):
+    # A stale WAL or journal may belong to an earlier database at this path.
+    # Do not attach it to a newly created database.
+    for suffix in ("-wal", "-shm", "-journal"):
+        sidecar = Path(str(file) + suffix)
+        if sidecar.exists() or sidecar.is_symlink():
+            raise FileExistsError(f"existing SQLite sidecar: {sidecar}")
 
 
 def _serialized(method):
@@ -36,6 +53,10 @@ def _key(ids):
 def save_ssd(adapter, directory):
     path = Path(directory)
     path.mkdir(parents=True, exist_ok=True)
+    target = path / _FILE
+    if target.exists() or target.is_symlink():
+        raise FileExistsError(f"SQLite memory already exists: {target}")
+    _reject_sidecars(target)
     with NamedTemporaryFile(dir=path, delete=False) as temporary:
         tmp = temporary.name
     try:
@@ -63,7 +84,9 @@ def save_ssd(adapter, directory):
                 db.executemany("INSERT INTO memory VALUES (?, ?, ?)", rows())
         finally:
             db.close()
-        os.replace(tmp, path / _FILE)
+        # Publish atomically without replacing a live database or its WAL.
+        # Both names reside on the same local filesystem.
+        os.link(tmp, target)
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
@@ -82,7 +105,7 @@ class SSDMemory:
         path = (Path(directory) / _FILE).resolve()
         self._lock = RLock()
         self._db = sqlite3.connect(
-            path.as_uri() + "?mode=ro", uri=True, check_same_thread=False
+            path.as_uri() + "?mode=ro", uri=True, check_same_thread=False, timeout=_BUSY_TIMEOUT
         )
         try:
             self._db.execute(f"PRAGMA cache_size={-1024 * cache_mib}")
@@ -142,7 +165,8 @@ class OnlineMemory(SSDMemory):
     """Incremental uniform-reference L1 fit on SQLite, with exact count accumulation.
 
     Each update consumes complete independent documents. Changes become visible
-    atomically on commit. Use one writer per database and separate read connections.
+    atomically on commit. Use one WAL-mode writer per local database and separate
+    read connections. Open a legacy writer without other connections to migrate.
     """
 
     @classmethod
@@ -172,10 +196,12 @@ class OnlineMemory(SSDMemory):
         path.mkdir(parents=True, exist_ok=True)
         file = path / _FILE
         # Exclusive creation: never overwrite a previously trained memory.
+        _reject_sidecars(file)
         with file.open("xb"):
             pass
-        db = sqlite3.connect(file)
+        db = sqlite3.connect(file, timeout=_BUSY_TIMEOUT)
         try:
+            _require_wal(db)
             with db:
                 db.execute(
                     "CREATE TABLE memory (key BLOB PRIMARY KEY, tokens BLOB NOT NULL, weights BLOB NOT NULL) WITHOUT ROWID"
@@ -243,12 +269,13 @@ class OnlineMemory(SSDMemory):
         self.close()
         self._db = sqlite3.connect(
             (Path(directory) / _FILE).resolve().as_uri() + "?mode=rw",
-            uri=True, check_same_thread=False
+            uri=True, check_same_thread=False, timeout=_BUSY_TIMEOUT
         )
         try:
             self._db.execute(f"PRAGMA cache_size={-1024 * cache_mib}")
             self._db.execute("PRAGMA trusted_schema=OFF")
             self._db.execute("SELECT count FROM counts LIMIT 1")
+            _require_wal(self._db)
         except BaseException:
             self.close()
             raise

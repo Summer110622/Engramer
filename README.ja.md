@@ -378,7 +378,7 @@ Intel Xeon Platinum 8573C、Python 3.12、Transformers 4.57.6、SmolLM2-135M の
 ```python
 with OnlineMemory.create_guarded("memory-safe", vocab_size=len(tokenizer),
                                  tokenizer=tokenizer) as memory:
-    # verified_documents は独立した根拠で確認した文書の token IDs。
+    # candidate_documents は検証器へ渡す候補文書の token IDs。
     accepted, rejected = memory.update_verified(
         candidate_documents, verifier=validate_document
     )
@@ -392,8 +392,25 @@ with OnlineMemory.create_guarded("memory-safe", vocab_size=len(tokenizer),
 既存の知識を失わないことや、未見文章の品質を保証する設定ではありません。
 大量の独立文書には `update_batched(sequences, batch_documents=256)` が使えます。
 各バッチは個別にコミットされるため、途中の失敗で前のバッチは取り消されません。
-SQLite のファイルはローカルディスクに置き、書き手を一つにしてください。
+SQLite のファイルは書き込み可能なローカルディスクに置き、書き手を一つにしてください。
+OnlineMemory は WAL を使用し、独立した読み手は更新中もコミット済みの行を参照できます。
+共有接続は直列化されます。接続の busy timeout は30秒です。旧DBを移行するときは
+全接続を閉じ、一貫したSQLiteバックアップを取得してからOnlineMemoryで開いてください。
+WALへの変更が失敗した場合はエラーを返します。稼働中のDB・WAL・SHMを個別コピー
+したり削除したりせず、SQLiteのbackup APIで一貫したコピーを作成してください。
+読み取り専用媒体へ配布する際は、書き込み可能なバックアップをDELETEジャーナルに変換してください。
+WALでもすべてのSQLITE_BUSYがなくなるわけではありません。SQLite 3.51.3以上または
+修正済み配布版の使用を推奨し、書き手・チェックポイントを並行実行しないでください。
+[SQLite WALの制約](https://sqlite.org/wal.html)・[バックアップAPI](https://sqlite.org/backup.html)。
+静的SSDエクスポートは同一ファイルシステム上のハードリンクで新規公開し、既存DBや
+残存サイドカーへの上書きを拒否します。置き換え用のスナップショットは別ディレクトリに保存してください。
 Google Drive/FUSE の書き込み動作は未検証です。
+
+MiniLMEncoder.fingerprint はインスタンスから参照します。既定の識別子は変わりませんが、
+独自サブクラスで以前誤って親の識別子を保存した索引は、元の正しいエンコーダと文書を使い
+再構築してください。識別子の書き換えで検証を回避しないでください。
+ローカルパスの識別子は内容のハッシュではありません。既存のSemanticGateは数字ラベル
+（No. 42など）の否定特徴の変更により判定が変わり得るため、該当する用途では再校正をご検討ください。
 
 チャットテンプレートを使う場合は `PromptIndex` / `SemanticIndex` の
 `logits_processor(..., texts=[question], require_explicit_texts=True)` を使い、
