@@ -17,8 +17,14 @@ def read(path):
 
 def check():
     q = read(OUT / "routes.csv")
-    ids = np.load(OUT / "routes.npz", allow_pickle=False)
-    scores = np.load(OUT / "scores.npz", allow_pickle=False)
+    with (
+        np.load(OUT / "routes.npz", allow_pickle=False) as ids,
+        np.load(OUT / "scores.npz", allow_pickle=False) as scores,
+    ):
+        _check_loaded(q, ids, scores)
+
+
+def _check_loaded(q, ids, scores):
     assert len(q) == len(scores["base_id"]) == 3776
     for method in ids.files:
         assert ids[method].tolist() == [int(r[method]) for r in q]
@@ -36,7 +42,7 @@ def check():
     ]
     for source in ["routing", "scores"]:
         assert (
-            json.loads((OUT / (source + ".json")).read_text())["digest"]
+            json.loads((OUT / (source + ".json")).read_text(encoding="utf-8"))["digest"]
             == hashlib.sha256(json.dumps(cases).encode()).hexdigest()
         )
     labels = np.array([r[3] for r in cases])
@@ -70,8 +76,9 @@ def check():
                 values = np.column_stack((scores["base_max"], z))
                 tokens = np.column_stack(
                     (scores["base_id"], np.broadcast_to(scores["colors"], z.shape))
-                )
-                pred = np.where(values == values.max(1, keepdims=True), tokens, 2**31).min(1)
+                ).astype(np.int64, copy=False)
+                sentinel = np.iinfo(np.int64).max
+                pred = np.where(values == values.max(1, keepdims=True), tokens, sentinel).min(1)
                 hits += int((pred[p] == y[labels[p]]).sum())
                 flips += int((pred[n] != scores["base_id"][n]).sum())
             assert np.isclose(hits * 100 / (3 * p.sum()), float(row["top1_pct"]))
@@ -79,7 +86,7 @@ def check():
                 assert np.isclose(flips * 100 / (3 * n.sum()), float(row["negative_flip_pct"]))
         seq = read(path / "multitoken_queries.csv")
         assert len(seq) == 432
-        summary = json.loads((path / "multitoken.json").read_text())["scores"]
+        summary = json.loads((path / "multitoken.json").read_text(encoding="utf-8"))["scores"]
         for name, data in summary.items():
             sub = [r for r in seq if r["method"] == name and r["split"] in ("en", "ja")]
             assert len(sub) == 64
@@ -100,11 +107,11 @@ def check():
         assert sum(r[name + "_token"] != r["base_token"] for r in neg) == int(
             row["negative_flip"]
         )
-    cap = json.loads((OUT / "capitals.json").read_text())
-    assert (
-        cap["script_sha256"]
-        == hashlib.sha256(Path(__file__).with_name("capitals003.py").read_bytes()).hexdigest()
+    cap = json.loads((OUT / "capitals.json").read_text(encoding="utf-8"))
+    capitals_src = (
+        Path(__file__).with_name("capitals003.py").read_bytes().replace(b"\r\n", b"\n")
     )
+    assert cap["script_sha256"] == hashlib.sha256(capitals_src).hexdigest()
     print(
         "OK: office scores and routes, three strengths, confirmation, continuations and capitals source"
     )

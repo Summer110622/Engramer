@@ -142,7 +142,7 @@ def main():
         "base_id": base_id,
         "base_max": base_max,
         "color_logits": color_logits,
-        "colors": np.array(colors),
+        "colors": np.array(colors, dtype=np.int64),
     }
     # Every registered prompt has one positive target. Verify before compressing
     # each row to the target's index and additive weight.
@@ -161,7 +161,7 @@ def main():
             meta["fit_seconds"][f"{key}_{seed}"] = perf_counter() - tic
             print("fitted", key, seed, meta["fit_seconds"][f"{key}_{seed}"], flush=True)
     np.savez_compressed(args.out / "scores.npz", **arrays)
-    (args.out / "scores.json").write_text(json.dumps(meta, indent=2) + "\n")
+    (args.out / "scores.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

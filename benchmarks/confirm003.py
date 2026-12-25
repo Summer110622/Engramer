@@ -8,6 +8,7 @@ Sixteen random IDs out of 64 per family, all 40 families. One label assignment
 import argparse
 import json
 import random
+from collections import defaultdict
 from pathlib import Path
 
 import torch
@@ -110,25 +111,33 @@ def main():
         .cpu()
         .eval()
     )
-    for start in range(0, len(jobs), 16):
-        batch = jobs[start : start + 16]
-        query = texts[start : start + 16]
-        ids = tok(query, add_special_tokens=False, return_tensors="pt").input_ids
-        z = model(input_ids=ids, use_cache=False, logits_to_keep=1).logits[:, -1]
-        original = z.clone()
-        for r, top in zip(batch, z.argmax(-1).tolist(), strict=True):
-            r["base_token"] = top
-            r["target_token"] = int(y[r["office"]]) if r["positive"] else None
-        for name, (idx, gate) in methods.items():
-            proc = idx.logits_processor(memory, ids, tokenizer=tok, texts=query, gate=gate)
-            changed = proc(ids, z)
-            for i, r in enumerate(batch):
-                r[name + "_token"] = int(changed[i].argmax())
-                if r[name + "_owner"] is None:
-                    assert torch.equal(changed[i], z[i])
-            assert torch.equal(z, original)
-        if start % 128 == 0:
-            print(start + len(batch), "/", len(jobs), flush=True)
+    tokenized = tok(texts, add_special_tokens=False).input_ids
+    by_length = defaultdict(list)
+    for idx_job, row_ids in enumerate(tokenized):
+        by_length[len(row_ids)].append(idx_job)
+    done = 0
+    for _, group in sorted(by_length.items()):
+        for start in range(0, len(group), 16):
+            indices = group[start : start + 16]
+            batch = [jobs[i] for i in indices]
+            query = [texts[i] for i in indices]
+            ids = torch.tensor([tokenized[i] for i in indices], dtype=torch.long)
+            z = model(input_ids=ids, use_cache=False, logits_to_keep=1).logits[:, -1]
+            original = z.clone()
+            for r, top in zip(batch, z.argmax(-1).tolist(), strict=True):
+                r["base_token"] = top
+                r["target_token"] = int(y[r["office"]]) if r["positive"] else None
+            for name, (idx, gate) in methods.items():
+                proc = idx.logits_processor(memory, ids, tokenizer=tok, texts=query, gate=gate)
+                changed = proc(ids, z)
+                for i, r in enumerate(batch):
+                    r[name + "_token"] = int(changed[i].argmax())
+                    if r[name + "_owner"] is None:
+                        assert torch.equal(changed[i], z[i])
+                assert torch.equal(z, original)
+            done += len(batch)
+            if done % 128 == 0 or done == len(jobs):
+                print(done, "/", len(jobs), flush=True)
     save_csv(args.out / "confirmation_queries.csv", jobs)
     metrics = []
     for language in ("all", "en", "ja"):
