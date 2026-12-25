@@ -313,6 +313,20 @@ assert set(adapter.lookup([1, 2])) == {3}
 assert adapter.lookup([8, 9]) == {}
 ```
 
+### 次のバイトを予測する
+
+標準インストールで使える NumPy 版の予測器です。バイト列の末尾をハッシュ化した特徴から二次パラメータ化ロジスティック回帰で予測し、同じ文書から学習した Engramer の記憶で補正します。
+
+```python
+from engramer import BytePredictor
+
+model = BytePredictor.fit(["The color is blue.", "The color is blue."])
+probabilities = model.predict_proba(b"The color is ")
+print(model.generate(b"The color is ", 5))  # b'blue.'
+```
+
+`fit` には文書ごとに区切った文字列またはバイト列を渡します。文字列は UTF-8 に変換します。入力と生成結果はバイト単位なので、文字の途中で切れることがあります。分類や PyTorch での比較手順は[実験用ガイド](benchmarks/sparse_heads/README.md)を参照してください。
+
 ## 補正の調整
 
 | 引数 | 既定値 | 効果 |

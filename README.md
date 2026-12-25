@@ -350,6 +350,20 @@ The correction for one observed continuation is about +13.75 logits with a 49,15
 
 `engramer.safetensors` stores the sparse memory. Loading accepts a file, directory, or HF Hub repository ID with optional `revision` and `local_files_only`. The optional local `prompt_index.safetensors` stores original prompt IDs, numeric identifiers and vectors. Treat both files as sensitive when the training corpus is private.
 
+### Predict the next byte
+
+The base installation includes a NumPy predictor. It combines a quadratic logistic head over hashed byte suffixes with an Engramer memory fitted to the same documents.
+
+```python
+from engramer import BytePredictor
+
+model = BytePredictor.fit(["The color is blue.", "The color is blue."])
+probabilities = model.predict_proba(b"The color is ")
+print(model.generate(b"The color is ", 5))  # b'blue.'
+```
+
+Pass separate strings or byte sequences to `fit`. Strings use UTF-8. Prefixes and continuations are raw bytes, so a cutoff can split a character. See the [comparison protocol](benchmarks/sparse_heads/README.md) for the classifier, baselines and PyTorch runs.
+
 ## Export a PEFT LoRA
 
 ```bash
