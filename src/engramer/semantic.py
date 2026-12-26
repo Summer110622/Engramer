@@ -145,6 +145,29 @@ class SemanticGate(ConfidenceGate):
     filename = "semantic_gate.json"
     format_name = "engramer-semantic-gate-1"
 
+    @classmethod
+    def fit_constrained(cls, index, texts, owners, *, ridge=0.01, threshold=0.5):
+        """Fit with zero prototype-count weight and nonnegative lexical overlap weight.
+
+        Changing only bucket size cannot shift the score. New competitors can
+        still change the winner, margin and other evidence. Index vetoes
+        and the optional preserve_canonical policy are unchanged.
+        """
+        x, y = cls._training_data(index, texts, owners, ridge)
+        if x.shape != (len(y), cls.size) or not np.isfinite(x).all():
+            raise ValueError("expected finite semantic gate features")
+        # With ridge > 0 a zero column has a unique optimal weight of zero.
+        # Keep the full layout so existing readers can use the fitted gate.
+        x[:, cls.fields.index("log_prototypes")] = 0
+        w = cls._solve(x, y, ridge)
+        lexical = cls.fields.index("lexical_dice")
+        if w[lexical] < 0:
+            # Strict convexity puts the constrained optimum on the boundary.
+            # Refit the other coefficients there instead of clipping the result.
+            x[:, lexical] = 0
+            w = cls._solve(x, y, ridge)
+        return cls(w, threshold=threshold)
+
 
 class SemanticIndex(PromptIndex):
     """PromptIndex-compatible guarded router with a shared ridge projection.

@@ -26,4 +26,4 @@ __all__ = [
     "mine_hard_negatives",
 ]
 
-__version__ = "0.03"
+__version__ = "0.04"

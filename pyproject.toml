@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "engramer"
-version = "0.03"
+version = "0.04"
 description = "Sparse next-token memory with bilingual semantic routing and guarded continuations"
 readme = "README.md"
 requires-python = ">=3.10"
