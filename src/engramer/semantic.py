@@ -61,6 +61,8 @@ def _contains(text, terms):
 def _negation_feature(text):
     # "No. 42" / "No: 42" are numbering abbreviations, not negation.
     # Keep unpunctuated "no 42 ..." conservative because it is ambiguous.
+    # NFKC turns the numero sign into "No", so treat "№42" and "Nº 42" like "No. 42".
+    text = text.replace("\u2116", "No.").replace("N\u00ba", "No.").replace("n\u00ba", "no.")
     normalized = re.sub(r"(?<![a-z])no[.:]\s*(?=\d)", "number ", _normalize(text))
     return _contains(normalized, _NEGATION)
 

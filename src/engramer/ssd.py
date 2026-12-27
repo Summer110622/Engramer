@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import errno
 import json
 import os
+import shutil
 import sqlite3
 from dataclasses import asdict
 from functools import wraps
@@ -19,6 +21,11 @@ from .adapter import EngramAdapter, _Config, _vocab_hash
 
 _FILE = "engramer.sqlite3"
 _BUSY_TIMEOUT = 30
+_NO_HARDLINK = {
+    getattr(errno, name)
+    for name in ("EPERM", "EOPNOTSUPP", "ENOTSUP", "EXDEV", "ENOSYS")
+    if hasattr(errno, name)
+}
 
 
 def _require_wal(db):
@@ -86,7 +93,22 @@ def save_ssd(adapter, directory):
             db.close()
         # Publish atomically without replacing a live database or its WAL.
         # Both names reside on the same local filesystem.
-        os.link(tmp, target)
+        try:
+            os.link(tmp, target)
+        except OSError as exc:
+            if exc.errno not in _NO_HARDLINK:
+                raise
+            # FUSE mounts such as Google Drive may not support hard links.
+            # Reserve the name exclusively, so an existing file is never replaced.
+            fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+            try:
+                with os.fdopen(fd, "wb") as dst, open(tmp, "rb") as src:
+                    shutil.copyfileobj(src, dst)
+                    dst.flush()
+                    os.fsync(dst.fileno())
+            except BaseException:
+                os.unlink(target)
+                raise
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
@@ -184,6 +206,9 @@ class OnlineMemory(SSDMemory):
     ):
         if tokenizer is not None and len(tokenizer) != vocab_size:
             raise ValueError("tokenizer vocabulary size mismatch")
+        # Validate before creating the file, so a bad argument leaves no database.
+        if type(cache_mib) is not int or cache_mib < 1:
+            raise ValueError("cache_mib must be a positive integer")
         cfg = _Config(
             vocab_size,
             min_order,

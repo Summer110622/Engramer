@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import os
 import sqlite3
 import subprocess
 import sys
@@ -15,6 +16,7 @@ import pytest
 from tokenizers import Tokenizer, models, pre_tokenizers
 from transformers import PreTrainedTokenizerFast
 
+import engramer
 from engramer import EngramAdapter, OnlineMemory, SSDMemory
 from engramer import _fit
 
@@ -92,6 +94,10 @@ def test_independent_reader_during_spilled_update(tmp_path, monkeypatch):
                          "print(json.dumps([m.lookup([1,2]),m.lookup([5,10])])); m.close()",
                          str(tmp_path)],
                         capture_output=True, text=True, check=True, timeout=15,
+                        # The child interpreter does not inherit pytest's pythonpath.
+                        env={**os.environ, "PYTHONPATH": os.pathsep.join(
+                            [str(Path(engramer.__file__).resolve().parents[1]),
+                             os.environ.get("PYTHONPATH", "")])},
                     )
                     assert json.loads(process.stdout) == [
                         {str(k): v for k, v in old.items()}, {}
