@@ -150,8 +150,10 @@ class SemanticGate(ConfidenceGate):
         """Fit with zero prototype-count weight and nonnegative lexical overlap weight.
 
         Changing only bucket size cannot shift the score. New competitors can
-        still change the winner, margin and other evidence. Index vetoes
-        and the optional preserve_canonical policy are unchanged.
+        still change the winner, margin and other evidence. lexical_dice is the
+        maximum overlap over the winning owner's prototypes, so registering more
+        near-duplicate aliases can still raise the score through that feature.
+        Index vetoes and the optional preserve_canonical policy are unchanged.
         """
         x, y = cls._training_data(index, texts, owners, ridge)
         if x.shape != (len(y), cls.size) or not np.isfinite(x).all():

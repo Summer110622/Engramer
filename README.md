@@ -8,7 +8,10 @@ Use `SemanticGate.fit_constrained(index, train_questions, train_labels)` to fit
 a gate with zero weight on `log_prototypes` and nonnegative weight on
 `lexical_dice`. With other features fixed, bucket size alone cannot change
 the score and higher lexical overlap cannot lower it. Adding records can still
-change the winner or margin. Similar wording can also indicate a wrong
+change the winner or margin. Because `lexical_dice` is the best overlap over an
+owner's prototypes, adding near-duplicate aliases can still raise the score
+through that feature; compare recall and false accepts before and after adding
+aliases. Similar wording can also indicate a wrong
 attribute. Check recall, false accepts and exact replay on separate evaluation
 questions after calibrating on a disjoint set. This option does not guarantee
 exact replay or bypass vetoes.
