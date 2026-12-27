@@ -236,7 +236,9 @@ class OnlineMemory(SSDMemory):
 
     Each update consumes complete independent documents. Changes become visible
     atomically on commit. Use one WAL-mode writer per local database and separate
-    read connections. Open a legacy writer without other connections to migrate.
+    read connections. Do not open a database from another connection until
+    create() has returned successfully. Open a legacy writer without other
+    connections to migrate.
     """
 
     @classmethod
@@ -270,16 +272,24 @@ class OnlineMemory(SSDMemory):
         file = path / _FILE
         # Exclusive creation: never overwrite a previously trained memory.
         _reject_sidecars(file)
-        with file.open("xb"):
-            pass
+        with file.open("xb") as created:
+            identity = os.fstat(created.fileno())
         try:
             _create_schema(file, cfg)
-        except BaseException:
-            # Nothing usable was published; let the caller retry in the same place.
-            for suffix in ("", "-wal", "-shm", "-journal"):
-                Path(str(file) + suffix).unlink(missing_ok=True)
+            return cls(directory, cache_mib=cache_mib)
+        except BaseException as failure:
+            # Both schema creation and reopening the writer can fail. Their
+            # connections are closed, so remove only the newly created database
+            # and its sidecars. Refuse cleanup if the path identity has changed.
+            try:
+                if not os.path.samestat(identity, file.lstat()):
+                    raise RuntimeError("database path changed during create; cleanup refused")
+                for suffix in ("-wal", "-shm", "-journal", ""):
+                    Path(str(file) + suffix).unlink(missing_ok=True)
+            except (OSError, RuntimeError) as cleanup_error:
+                # Preserve the initialization error, including on Python 3.10.
+                raise failure from cleanup_error
             raise
-        return cls(directory, cache_mib=cache_mib)
 
     @classmethod
     def create_guarded(cls, directory, *, vocab_size, tokenizer=None, cache_mib=8, l1=0.05):

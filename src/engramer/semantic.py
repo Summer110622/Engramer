@@ -62,8 +62,10 @@ def _negation_feature(text):
     # "No. 42" / "No: 42" are numbering abbreviations, not negation.
     # Keep unpunctuated "no 42 ..." conservative because it is ambiguous.
     # NFKC turns the numero sign into "No", so treat "№42" and "Nº 42" like "No. 42".
-    # Add the period only when none follows; NFKC already maps "№." and "Nº:" correctly.
-    text = re.sub(r"(?:\u2116|[NnＮｎ]º)(?![.:．：])", "No.", text)
+    # Consume an optional separator (including whitespace and every single-character
+    # NFKC equivalent of "." or ":") before rewriting to exactly one period.
+    # Do this only for explicit numero markers, not the ambiguous ordinary "no".
+    text = re.sub(r"(?:\u2116|[NnＮｎ]º)(?:\s*[.:．：\u2024\ufe13\ufe52\ufe55])?", "No.", text)
     normalized = re.sub(r"(?<![a-z])no[.:]\s*(?=\d)", "number ", _normalize(text))
     return _contains(normalized, _NEGATION)
 
