@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import ctypes
 import errno
 import json
 import os
-import shutil
 import sqlite3
+import sys
 from dataclasses import asdict
 from functools import wraps
 from itertools import islice
@@ -28,6 +29,42 @@ _NO_HARDLINK = {
 }
 
 
+def _rename_noreplace(src, target):
+    """Publish a completed file only when the destination does not exist.
+
+    POSIX os.rename/replace may overwrite a competing writer. Do not emulate
+    exclusive rename by creating an empty destination and copying into it:
+    readers (and crashes) could observe an incomplete database.
+    """
+    if os.name == "nt":
+        # Windows os.rename fails if the destination exists.
+        os.rename(src, target)
+        return
+    if sys.platform.startswith("linux"):
+        libc = ctypes.CDLL(None, use_errno=True)
+        rename = getattr(libc, "renameat2", None)
+        if rename is not None:
+            rename.argtypes = (
+                ctypes.c_int,
+                ctypes.c_char_p,
+                ctypes.c_int,
+                ctypes.c_char_p,
+                ctypes.c_uint,
+            )
+            rename.restype = ctypes.c_int
+            # AT_FDCWD = -100, RENAME_NOREPLACE = 1 (Linux).
+            if rename(-100, os.fsencode(src), -100, os.fsencode(target), 1) == 0:
+                return
+            code = ctypes.get_errno()
+            if code not in _NO_HARDLINK | {errno.EINVAL}:
+                raise OSError(code, os.strerror(code), str(target))
+    raise OSError(
+        errno.ENOTSUP,
+        "atomic no-replace SSD export unsupported; export to a local filesystem first",
+        str(target),
+    )
+
+
 def _require_wal(db):
     """Enable WAL on a local writer; do not silently fall back to rollback journal."""
     mode = db.execute("PRAGMA journal_mode=WAL").fetchone()[0]
@@ -46,10 +83,12 @@ def _reject_sidecars(file):
 
 def _serialized(method):
     """Serialize use of this object's SQLite connection, including closing."""
+
     @wraps(method)
     def wrapped(self, *args, **kwargs):
         with self._lock:
             return method(self, *args, **kwargs)
+
     return wrapped
 
 
@@ -98,17 +137,9 @@ def save_ssd(adapter, directory):
         except OSError as exc:
             if exc.errno not in _NO_HARDLINK:
                 raise
-            # FUSE mounts such as Google Drive may not support hard links.
-            # Reserve the name exclusively, so an existing file is never replaced.
-            fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
-            try:
-                with os.fdopen(fd, "wb") as dst, open(tmp, "rb") as src:
-                    shutil.copyfileobj(src, dst)
-                    dst.flush()
-                    os.fsync(dst.fileno())
-            except BaseException:
-                os.unlink(target)
-                raise
+            # Some filesystems lack hard links but support an atomic exclusive rename.
+            # If neither primitive is available, fail without publishing a partial file.
+            _rename_noreplace(tmp, target)
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
@@ -247,9 +278,16 @@ class OnlineMemory(SSDMemory):
         Use guarded_logits_processor and verified updates for model-written data.
         Existing create() defaults are unchanged for compatibility.
         """
-        return cls.create(directory, vocab_size=vocab_size, tokenizer=tokenizer,
-                          cache_mib=cache_mib, l1=l1, min_order=4, max_order=5,
-                          min_count=2)
+        return cls.create(
+            directory,
+            vocab_size=vocab_size,
+            tokenizer=tokenizer,
+            cache_mib=cache_mib,
+            l1=l1,
+            min_order=4,
+            max_order=5,
+            min_count=2,
+        )
 
     def guarded_logits_processor(self, *, tokenizer=None, strength=0.3):
         """Conservative logit strength; does not validate facts or prevent feedback alone."""
@@ -294,7 +332,9 @@ class OnlineMemory(SSDMemory):
         self.close()
         self._db = sqlite3.connect(
             (Path(directory) / _FILE).resolve().as_uri() + "?mode=rw",
-            uri=True, check_same_thread=False, timeout=_BUSY_TIMEOUT
+            uri=True,
+            check_same_thread=False,
+            timeout=_BUSY_TIMEOUT,
         )
         try:
             self._db.execute(f"PRAGMA cache_size={-1024 * cache_mib}")

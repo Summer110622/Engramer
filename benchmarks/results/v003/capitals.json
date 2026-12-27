@@ -76,7 +76,7 @@
   "tokenizer": "HuggingFaceTB/SmolLM2-135M@93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
   "torch": "2.8.0+cpu",
   "transformers": "4.57.6",
-  "script_sha256": "12c6b11b42c70922f74b7c8775b9be0b2798ceb1581e2b6b093e48c3957e58f8",
+  "script_sha256": "6a0d4be640cef53427fad1e7ff57f5bfb50f7a94c5f1500ea0c669b4172ace54",
   "methods": {
     "v002_calibrated": {
       "threshold": 0.4825964692401489,

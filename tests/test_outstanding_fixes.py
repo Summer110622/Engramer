@@ -3,6 +3,9 @@
 import errno
 import math
 import os
+import sqlite3
+import sys
+from contextlib import closing
 from zlib import crc32
 
 import numpy as np
@@ -10,13 +13,24 @@ import pytest
 from tokenizers import Tokenizer, models, pre_tokenizers
 from transformers import PreTrainedTokenizerFast
 
-from engramer import BytePredictor, EngramAdapter, LogisticHead, OnlineMemory, SSDMemory
-from engramer import SemanticIndex, heads
+from engramer import (
+    BytePredictor,
+    EngramAdapter,
+    LogisticHead,
+    OnlineMemory,
+    SemanticIndex,
+    SSDMemory,
+    heads,
+)
 from engramer.semantic import _negation_feature
 
 NEGATION = 12  # SemanticGate.fields.index("negation")
 
 
+@pytest.mark.skipif(
+    os.name != "nt" and not sys.platform.startswith("linux"),
+    reason="exclusive rename fallback is implemented for Linux and Windows",
+)
 def test_static_export_without_hard_links(tmp_path, monkeypatch):
     adapter = EngramAdapter.fit([[1, 2, 3]], vocab_size=10)
 
@@ -68,8 +82,11 @@ def test_candidates_use_numbering_aware_negation():
         tokenizer_object=backend, unk_token="[UNK]", pad_token="[PAD]"
     )
     index = SemanticIndex.fit(
-        ["badge room 42 is"], tok, encoder=lambda t: np.tile([1.0, 0.0], (len(t), 1)),
-        aliases={0: ["what is the badge for room 42"]}, project=False,
+        ["badge room 42 is"],
+        tok,
+        encoder=lambda t: np.tile([1.0, 0.0], (len(t), 1)),
+        aliases={0: ["what is the badge for room 42"]},
+        project=False,
     )
     queries = ["badge for room No. 42", "badge for room №42", "no badge room 42"]
     rows = index.candidates(queries)
@@ -103,6 +120,10 @@ def test_byte_features_hash_suffixes_and_drop_padding():
     np.testing.assert_array_equal(x[1], expected)
 
 
+@pytest.mark.skipif(
+    os.name != "nt" and not sys.platform.startswith("linux"),
+    reason="exclusive rename fallback is implemented for Linux and Windows",
+)
 def test_fallback_never_replaces_a_file_created_meanwhile(tmp_path, monkeypatch):
     # Another process publishes the same name after the existence check.
     def racing_link(src, dst):
@@ -115,3 +136,53 @@ def test_fallback_never_replaces_a_file_created_meanwhile(tmp_path, monkeypatch)
         EngramAdapter.fit([[1, 2, 3]], vocab_size=10).save_ssd_pretrained(tmp_path)
     assert (tmp_path / "engramer.sqlite3").read_bytes() == b"other writer"
     assert sorted(p.name for p in tmp_path.iterdir()) == ["engramer.sqlite3"]
+
+
+@pytest.mark.skipif(
+    os.name != "nt" and not sys.platform.startswith("linux"),
+    reason="exclusive rename fallback is implemented for Linux and Windows",
+)
+def test_fallback_does_not_publish_partial_file(tmp_path, monkeypatch):
+    from engramer import ssd
+
+    adapter = EngramAdapter.fit([[1, 2, 3]], vocab_size=10)
+    original = ssd._rename_noreplace
+
+    def no_link(src, dst):
+        raise OSError(errno.EOPNOTSUPP, "Operation not supported")
+
+    def inspect(src, target):
+        assert not target.exists()
+        # The staged file is already a complete database.
+        with closing(sqlite3.connect(src)) as db:
+            assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+            assert db.execute("SELECT count(*) FROM metadata").fetchone() == (1,)
+        original(src, target)
+
+    monkeypatch.setattr(os, "link", no_link)
+    monkeypatch.setattr(ssd, "_rename_noreplace", inspect)
+    adapter.save_ssd_pretrained(tmp_path)
+    with SSDMemory.from_pretrained(tmp_path) as reader:
+        assert reader.lookup([1, 2]) == adapter.lookup([1, 2])
+
+
+def test_unsupported_atomic_publish_leaves_no_partial_database(tmp_path, monkeypatch):
+    from engramer import ssd
+
+    def no_link(src, dst):
+        raise OSError(errno.EOPNOTSUPP, "Operation not supported")
+
+    def no_rename(src, dst):
+        raise OSError(errno.ENOTSUP, "No exclusive rename")
+
+    monkeypatch.setattr(os, "link", no_link)
+    monkeypatch.setattr(ssd, "_rename_noreplace", no_rename)
+    with pytest.raises(OSError, match="exclusive rename"):
+        EngramAdapter.fit([[1, 2, 3]], vocab_size=10).save_ssd_pretrained(tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("text", ["room Ｎº42", "room ｎº ４２"])
+def test_width_mixed_numero_is_numbering(text):
+    assert _negation_feature(text) is False
+    assert _negation_feature("not " + text) is True

@@ -96,3 +96,21 @@ def test_constrained_fit_rejects_invalid_training_data():
     x[0, COUNT] = np.nan
     with pytest.raises(ValueError, match="finite"):
         fit(index, x, [0, None])
+
+
+def test_constrained_fit_rejects_nonstationary_solution(monkeypatch):
+    x = np.zeros((4, SemanticGate.size))
+    x[:, 0] = 1
+    x[:2, DICE] = 1
+    monkeypatch.setattr(
+        SemanticGate, "_solve", staticmethod(lambda x, y, r: np.zeros(x.shape[1]))
+    )
+    with pytest.raises(ValueError, match="did not converge"):
+        SemanticGate.fit_constrained(Candidates(), x, [0, 0, None, None])
+
+
+def test_ill_conditioned_fit_has_actionable_error():
+    x = np.ones((6, SemanticGate.size))
+    x[3:, 1:] = 0
+    with pytest.raises(ValueError, match="increase ridge"):
+        SemanticGate.fit_constrained(Candidates(), x, [0] * 3 + [None] * 3, ridge=1e-20)

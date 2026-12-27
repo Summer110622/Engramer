@@ -13,7 +13,7 @@ import numpy as np
 from safetensors import safe_open
 from safetensors.numpy import save_file
 
-from .gate import ConfidenceGate
+from .gate import ConfidenceGate, _sigmoid
 from .projection import SemanticProjection, mine_hard_negatives
 from .retrieval import PromptIndex, _split, _vectors
 
@@ -62,7 +62,7 @@ def _negation_feature(text):
     # "No. 42" / "No: 42" are numbering abbreviations, not negation.
     # Keep unpunctuated "no 42 ..." conservative because it is ambiguous.
     # NFKC turns the numero sign into "No", so treat "№42" and "Nº 42" like "No. 42".
-    text = text.replace("\u2116", "No.").replace("N\u00ba", "No.").replace("n\u00ba", "no.")
+    text = re.sub(r"[NnＮｎ]º", "No.", text.replace("\u2116", "No."))
     normalized = re.sub(r"(?<![a-z])no[.:]\s*(?=\d)", "number ", _normalize(text))
     return _contains(normalized, _NEGATION)
 
@@ -156,20 +156,41 @@ class SemanticGate(ConfidenceGate):
         maximum overlap over the winning owner's prototypes, so registering more
         near-duplicate aliases can still raise the score through that feature.
         Index vetoes and the optional preserve_canonical policy are unchanged.
+        Ill-conditioned or nonconverged fits raise ValueError; increase ridge.
         """
         x, y = cls._training_data(index, texts, owners, ridge)
         if x.shape != (len(y), cls.size) or not np.isfinite(x).all():
             raise ValueError("expected finite semantic gate features")
-        # With ridge > 0 a zero column has a unique optimal weight of zero.
-        # Keep the full layout so existing readers can use the fitted gate.
-        x[:, cls.fields.index("log_prototypes")] = 0
-        w = cls._solve(x, y, ridge)
+        count = cls.fields.index("log_prototypes")
         lexical = cls.fields.index("lexical_dice")
+
+        def solve(fixed):
+            free = [i for i in range(cls.size) if i not in fixed]
+            result = np.zeros(cls.size, dtype=np.float64)
+            try:
+                result[free] = cls._solve(x[:, free], y, ridge)
+            except np.linalg.LinAlgError as exc:
+                raise ValueError("ill-conditioned gate fit; increase ridge") from exc
+            if not np.isfinite(result).all():
+                raise ValueError("nonfinite gate fit; increase ridge")
+            return result
+
+        # Omit fixed coordinates from Newton solves, then restore full layout.
+        w = solve({count})
         if w[lexical] < 0:
             # Strict convexity puts the constrained optimum on the boundary.
-            # Refit the other coefficients there instead of clipping the result.
-            x[:, lexical] = 0
-            w = cls._solve(x, y, ridge)
+            w = solve({count, lexical})
+
+        # Reject numerical failures instead of returning a silently nonoptimal
+        # constrained fit. Count is fixed, lexical has a lower bound at zero.
+        free = [i for i in range(cls.size) if i != count]
+        grad = np.zeros(cls.size, dtype=np.float64)
+        design = x[:, free]
+        grad[free] = design.T @ (_sigmoid(design @ w[free]) - y) / len(y) + ridge * w[free]
+        if w[lexical] == 0:
+            grad[lexical] = min(0.0, grad[lexical])
+        if not np.isfinite(grad).all() or np.linalg.norm(grad) > 1e-8:
+            raise ValueError("constrained gate fit did not converge; increase ridge")
         return cls(w, threshold=threshold)
 
 

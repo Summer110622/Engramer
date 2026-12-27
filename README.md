@@ -208,9 +208,11 @@ while it is still writable. WAL does not eliminate every SQLITE_BUSY condition.
 Use an up-to-date SQLite (3.51.3 or later, or a patched distribution) and do
 not run concurrent writers or checkpoints; see the
 [SQLite WAL limitations](https://sqlite.org/wal.html) and
-[backup API](https://sqlite.org/backup.html). Static export writes a new database using an atomic hard link on the
-same filesystem; it now rejects an existing database or stale sidecars instead
-of replacing them. Use a fresh directory for a replacement snapshot.
+[backup API](https://sqlite.org/backup.html). Static export publishes a completed database with a hard link, or an atomic
+no-replace rename where supported (Linux/Windows). If neither is available,
+it fails without publishing a partial database; export to a local filesystem
+first. Google Drive/FUSE support has not been verified. Existing databases and
+stale sidecars are rejected. Use a fresh directory for a replacement snapshot.
 A chunk's counts live in RAM during update, so use bounded chunks. SSDMemory supports
 generation and PromptIndex routing, not direct PEFT export.
 
