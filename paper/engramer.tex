@@ -72,8 +72,8 @@ For uniform $q_i=1/V$, the memory is independent of the backbone. For
 residual fitting, $q$ is obtained from a forward pass over each suffix alone.
 The optimality condition $0\in p_i-f_i+\lambda\partial |w_i|$ implies
 \begin{align}
-p_i(a)&=\operatorname{clip}(a q_i,f_i-\lambda,f_i+\lambda),\
-1&=a\sum_{i\notin S_c}q_i + \sum_{i\in S_c}p_i(a),\
+p_i(a)&=\operatorname{clip}(a q_i,f_i-\lambda,f_i+\lambda),\\
+1&=a\sum_{i\notin S_c}q_i + \sum_{i\in S_c}p_i(a),\\
 w_i&=\log p_i(a)-\log(aq_i).
 \end{align}
 We solve the monotone scalar normalization with bisection in log space.

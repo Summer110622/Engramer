@@ -37,6 +37,11 @@ class ConfidenceGate:
 
     @classmethod
     def fit(cls, index, texts, owners, *, ridge=0.01, threshold=0.5):
+        x, y = cls._training_data(index, texts, owners, ridge)
+        return cls(cls._solve(x, y, ridge), threshold=threshold)
+
+    @staticmethod
+    def _training_data(index, texts, owners, ridge):
         if not np.isfinite(ridge) or ridge <= 0:
             raise ValueError("ridge must be finite and positive")
         candidates = index.candidates(texts)
@@ -55,6 +60,10 @@ class ConfidenceGate:
             raise ValueError("gate needs both correct and incorrect eligible routes")
         x = np.array([f for f, _ in usable], dtype=np.float64)
         y = np.array([y for _, y in usable], dtype=np.float64)
+        return x, y
+
+    @staticmethod
+    def _solve(x, y, ridge):
         w = np.zeros(x.shape[1])
 
         # Damped Newton, convex objective including a small intercept penalty.
@@ -74,7 +83,7 @@ class ConfidenceGate:
             while scale > 1e-8 and objective(w - scale * step) > old:
                 scale *= 0.5
             w -= scale * step
-        return cls(w, threshold=threshold)
+        return w
 
     def calibrated(self, index, texts, owners, *, max_fpr=0.05):
         """Return a copy with a threshold chosen on a separate calibration set.

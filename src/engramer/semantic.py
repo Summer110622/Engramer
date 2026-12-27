@@ -13,7 +13,7 @@ import numpy as np
 from safetensors import safe_open
 from safetensors.numpy import save_file
 
-from .gate import ConfidenceGate
+from .gate import ConfidenceGate, _sigmoid
 from .projection import SemanticProjection, mine_hard_negatives
 from .retrieval import PromptIndex, _split, _vectors
 
@@ -61,6 +61,11 @@ def _contains(text, terms):
 def _negation_feature(text):
     # "No. 42" / "No: 42" are numbering abbreviations, not negation.
     # Keep unpunctuated "no 42 ..." conservative because it is ambiguous.
+    # NFKC turns the numero sign into "No", so treat "№42" and "Nº 42" like "No. 42".
+    # Consume an optional separator (including whitespace and every single-character
+    # NFKC equivalent of "." or ":") before rewriting to exactly one period.
+    # Do this only for explicit numero markers, not the ambiguous ordinary "no".
+    text = re.sub(r"(?:\u2116|[NnＮｎ]º)(?:\s*[.:．：\u2024\ufe13\ufe52\ufe55])?", "No.", text)
     normalized = re.sub(r"(?<![a-z])no[.:]\s*(?=\d)", "number ", _normalize(text))
     return _contains(normalized, _NEGATION)
 
@@ -144,6 +149,52 @@ class SemanticGate(ConfidenceGate):
     size = len(fields)
     filename = "semantic_gate.json"
     format_name = "engramer-semantic-gate-1"
+
+    @classmethod
+    def fit_constrained(cls, index, texts, owners, *, ridge=0.01, threshold=0.5):
+        """Fit with zero prototype-count weight and nonnegative lexical overlap weight.
+
+        Changing only bucket size cannot shift the score. New competitors can
+        still change the winner, margin and other evidence. lexical_dice is the
+        maximum overlap over the winning owner's prototypes, so registering more
+        near-duplicate aliases can still raise the score through that feature.
+        Index vetoes and the optional preserve_canonical policy are unchanged.
+        Ill-conditioned or nonconverged fits raise ValueError; increase ridge.
+        """
+        x, y = cls._training_data(index, texts, owners, ridge)
+        if x.shape != (len(y), cls.size) or not np.isfinite(x).all():
+            raise ValueError("expected finite semantic gate features")
+        count = cls.fields.index("log_prototypes")
+        lexical = cls.fields.index("lexical_dice")
+
+        def solve(fixed):
+            free = [i for i in range(cls.size) if i not in fixed]
+            result = np.zeros(cls.size, dtype=np.float64)
+            try:
+                result[free] = cls._solve(x[:, free], y, ridge)
+            except np.linalg.LinAlgError as exc:
+                raise ValueError("ill-conditioned gate fit; increase ridge") from exc
+            if not np.isfinite(result).all():
+                raise ValueError("nonfinite gate fit; increase ridge")
+            return result
+
+        # Omit fixed coordinates from Newton solves, then restore full layout.
+        w = solve({count})
+        if w[lexical] < 0:
+            # Strict convexity puts the constrained optimum on the boundary.
+            w = solve({count, lexical})
+
+        # Reject numerical failures instead of returning a silently nonoptimal
+        # constrained fit. Count is fixed, lexical has a lower bound at zero.
+        free = [i for i in range(cls.size) if i != count]
+        grad = np.zeros(cls.size, dtype=np.float64)
+        design = x[:, free]
+        grad[free] = design.T @ (_sigmoid(design @ w[free]) - y) / len(y) + ridge * w[free]
+        if w[lexical] == 0:
+            grad[lexical] = min(0.0, grad[lexical])
+        if not np.isfinite(grad).all() or np.linalg.norm(grad) > 1e-8:
+            raise ValueError("constrained gate fit did not converge; increase ridge")
+        return cls(w, threshold=threshold)
 
 
 class SemanticIndex(PromptIndex):

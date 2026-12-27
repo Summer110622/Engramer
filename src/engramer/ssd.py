@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import ctypes
+import errno
 import json
 import os
 import sqlite3
+import sys
 from dataclasses import asdict
 from functools import wraps
 from itertools import islice
@@ -19,6 +22,47 @@ from .adapter import EngramAdapter, _Config, _vocab_hash
 
 _FILE = "engramer.sqlite3"
 _BUSY_TIMEOUT = 30
+_NO_HARDLINK = {
+    getattr(errno, name)
+    for name in ("EPERM", "EOPNOTSUPP", "ENOTSUP", "EXDEV", "ENOSYS")
+    if hasattr(errno, name)
+}
+
+
+def _rename_noreplace(src, target):
+    """Publish a completed file only when the destination does not exist.
+
+    POSIX os.rename/replace may overwrite a competing writer. Do not emulate
+    exclusive rename by creating an empty destination and copying into it:
+    readers (and crashes) could observe an incomplete database.
+    """
+    if os.name == "nt":
+        # Windows os.rename fails if the destination exists.
+        os.rename(src, target)
+        return
+    if sys.platform.startswith("linux"):
+        libc = ctypes.CDLL(None, use_errno=True)
+        rename = getattr(libc, "renameat2", None)
+        if rename is not None:
+            rename.argtypes = (
+                ctypes.c_int,
+                ctypes.c_char_p,
+                ctypes.c_int,
+                ctypes.c_char_p,
+                ctypes.c_uint,
+            )
+            rename.restype = ctypes.c_int
+            # AT_FDCWD = -100, RENAME_NOREPLACE = 1 (Linux).
+            if rename(-100, os.fsencode(src), -100, os.fsencode(target), 1) == 0:
+                return
+            code = ctypes.get_errno()
+            if code not in _NO_HARDLINK | {errno.EINVAL}:
+                raise OSError(code, os.strerror(code), str(target))
+    raise OSError(
+        errno.ENOTSUP,
+        "atomic no-replace SSD export unsupported; export to a local filesystem first",
+        str(target),
+    )
 
 
 def _require_wal(db):
@@ -37,12 +81,31 @@ def _reject_sidecars(file):
             raise FileExistsError(f"existing SQLite sidecar: {sidecar}")
 
 
+def _create_schema(file, cfg):
+    db = sqlite3.connect(file, timeout=_BUSY_TIMEOUT)
+    try:
+        _require_wal(db)
+        with db:
+            db.execute(
+                "CREATE TABLE memory (key BLOB PRIMARY KEY, tokens BLOB NOT NULL, weights BLOB NOT NULL) WITHOUT ROWID"
+            )
+            db.execute("CREATE TABLE metadata (config TEXT, contexts INTEGER, nnz INTEGER)")
+            db.execute("INSERT INTO metadata VALUES (?,0,0)", (json.dumps(asdict(cfg)),))
+            db.execute(
+                "CREATE TABLE counts (key BLOB, token INTEGER, count INTEGER NOT NULL, PRIMARY KEY(key,token)) WITHOUT ROWID"
+            )
+    finally:
+        db.close()
+
+
 def _serialized(method):
     """Serialize use of this object's SQLite connection, including closing."""
+
     @wraps(method)
     def wrapped(self, *args, **kwargs):
         with self._lock:
             return method(self, *args, **kwargs)
+
     return wrapped
 
 
@@ -86,7 +149,14 @@ def save_ssd(adapter, directory):
             db.close()
         # Publish atomically without replacing a live database or its WAL.
         # Both names reside on the same local filesystem.
-        os.link(tmp, target)
+        try:
+            os.link(tmp, target)
+        except OSError as exc:
+            if exc.errno not in _NO_HARDLINK:
+                raise
+            # Some filesystems lack hard links but support an atomic exclusive rename.
+            # If neither primitive is available, fail without publishing a partial file.
+            _rename_noreplace(tmp, target)
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
@@ -166,7 +236,9 @@ class OnlineMemory(SSDMemory):
 
     Each update consumes complete independent documents. Changes become visible
     atomically on commit. Use one WAL-mode writer per local database and separate
-    read connections. Open a legacy writer without other connections to migrate.
+    read connections. Do not open a database from another connection until
+    create() has returned successfully. Open a legacy writer without other
+    connections to migrate.
     """
 
     @classmethod
@@ -184,6 +256,9 @@ class OnlineMemory(SSDMemory):
     ):
         if tokenizer is not None and len(tokenizer) != vocab_size:
             raise ValueError("tokenizer vocabulary size mismatch")
+        # Validate before creating the file, so a bad argument leaves no database.
+        if type(cache_mib) is not int or cache_mib < 1:
+            raise ValueError("cache_mib must be a positive integer")
         cfg = _Config(
             vocab_size,
             min_order,
@@ -197,23 +272,24 @@ class OnlineMemory(SSDMemory):
         file = path / _FILE
         # Exclusive creation: never overwrite a previously trained memory.
         _reject_sidecars(file)
-        with file.open("xb"):
-            pass
-        db = sqlite3.connect(file, timeout=_BUSY_TIMEOUT)
+        with file.open("xb") as created:
+            identity = os.fstat(created.fileno())
         try:
-            _require_wal(db)
-            with db:
-                db.execute(
-                    "CREATE TABLE memory (key BLOB PRIMARY KEY, tokens BLOB NOT NULL, weights BLOB NOT NULL) WITHOUT ROWID"
-                )
-                db.execute("CREATE TABLE metadata (config TEXT, contexts INTEGER, nnz INTEGER)")
-                db.execute("INSERT INTO metadata VALUES (?,0,0)", (json.dumps(asdict(cfg)),))
-                db.execute(
-                    "CREATE TABLE counts (key BLOB, token INTEGER, count INTEGER NOT NULL, PRIMARY KEY(key,token)) WITHOUT ROWID"
-                )
-        finally:
-            db.close()
-        return cls(directory, cache_mib=cache_mib)
+            _create_schema(file, cfg)
+            return cls(directory, cache_mib=cache_mib)
+        except BaseException as failure:
+            # Both schema creation and reopening the writer can fail. Their
+            # connections are closed, so remove only the newly created database
+            # and its sidecars. Refuse cleanup if the path identity has changed.
+            try:
+                if not os.path.samestat(identity, file.lstat()):
+                    raise RuntimeError("database path changed during create; cleanup refused")
+                for suffix in ("-wal", "-shm", "-journal", ""):
+                    Path(str(file) + suffix).unlink(missing_ok=True)
+            except (OSError, RuntimeError) as cleanup_error:
+                # Preserve the initialization error, including on Python 3.10.
+                raise failure from cleanup_error
+            raise
 
     @classmethod
     def create_guarded(cls, directory, *, vocab_size, tokenizer=None, cache_mib=8, l1=0.05):
@@ -222,9 +298,16 @@ class OnlineMemory(SSDMemory):
         Use guarded_logits_processor and verified updates for model-written data.
         Existing create() defaults are unchanged for compatibility.
         """
-        return cls.create(directory, vocab_size=vocab_size, tokenizer=tokenizer,
-                          cache_mib=cache_mib, l1=l1, min_order=4, max_order=5,
-                          min_count=2)
+        return cls.create(
+            directory,
+            vocab_size=vocab_size,
+            tokenizer=tokenizer,
+            cache_mib=cache_mib,
+            l1=l1,
+            min_order=4,
+            max_order=5,
+            min_count=2,
+        )
 
     def guarded_logits_processor(self, *, tokenizer=None, strength=0.3):
         """Conservative logit strength; does not validate facts or prevent feedback alone."""
@@ -269,7 +352,9 @@ class OnlineMemory(SSDMemory):
         self.close()
         self._db = sqlite3.connect(
             (Path(directory) / _FILE).resolve().as_uri() + "?mode=rw",
-            uri=True, check_same_thread=False, timeout=_BUSY_TIMEOUT
+            uri=True,
+            check_same_thread=False,
+            timeout=_BUSY_TIMEOUT,
         )
         try:
             self._db.execute(f"PRAGMA cache_size={-1024 * cache_mib}")

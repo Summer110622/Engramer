@@ -1,8 +1,26 @@
-# Engramer — ver.0.03
+# Engramer — ver.0.04
 
 English · [日本語](README.ja.md) · [Research paper](paper/README.md) · [Benchmarks and raw results](benchmarks/README.md)
 
-## Semantic routing and continuation support
+## 0.04: optional constrained semantic gate
+
+Use `SemanticGate.fit_constrained(index, train_questions, train_labels)` to fit
+a gate with zero weight on `log_prototypes` and nonnegative weight on
+`lexical_dice`. With other features fixed, bucket size alone cannot change
+the score and higher lexical overlap cannot lower it. Adding records can still
+change the winner or margin. Because `lexical_dice` is the best overlap over an
+owner's prototypes, adding near-duplicate aliases can still raise the score
+through that feature; compare recall and false accepts before and after adding
+aliases. Similar wording can also indicate a wrong
+attribute. Check recall, false accepts and exact replay on separate evaluation
+questions after calibrating on a disjoint set. This option does not guarantee
+exact replay or bypass vetoes.
+
+`fit` keeps the previous behavior. Loading or recalibrating a saved gate
+keeps its weights; refit to apply these constraints. Both fits use the same
+14-feature file format.
+
+## 0.03: semantic routing and continuation support
 
 The new opt-in `SemanticIndex` aligns wording variants with identity-regularized ridge regression. It mines difficult negative prototypes inside each numeric bucket. `SemanticGate` learns which questions can use a record. For an accepted question the LM keeps the original prompt. A registered answer path can extend the sparse correction beyond the first token. The original `PromptIndex`, `ConfidenceGate`, SSD, online updates, residual fits, layer insertion and PEFT export remain available.
 
@@ -18,7 +36,7 @@ With the default gate threshold of 0.5, false accepts fell from **320 to 144** a
 
 ### Getting started
 
-Install from this source directory. Python normalizes the package version to 0.3, which can compare equal to an older 0.3.0 build. Install in a clean environment or reinstall the local build explicitly.
+Install from this source directory. Python normalizes the package version to 0.4.
 
 ```bash
 python -m pip install -e '.[hf]'
@@ -190,9 +208,11 @@ while it is still writable. WAL does not eliminate every SQLITE_BUSY condition.
 Use an up-to-date SQLite (3.51.3 or later, or a patched distribution) and do
 not run concurrent writers or checkpoints; see the
 [SQLite WAL limitations](https://sqlite.org/wal.html) and
-[backup API](https://sqlite.org/backup.html). Static export writes a new database using an atomic hard link on the
-same filesystem; it now rejects an existing database or stale sidecars instead
-of replacing them. Use a fresh directory for a replacement snapshot.
+[backup API](https://sqlite.org/backup.html). Static export publishes a completed database with a hard link, or an atomic
+no-replace rename where supported (Linux/Windows). If neither is available,
+it fails without publishing a partial database; export to a local filesystem
+first. Google Drive/FUSE support has not been verified. Existing databases and
+stale sidecars are rejected. Use a fresh directory for a replacement snapshot.
 A chunk's counts live in RAM during update, so use bounded chunks. SSDMemory supports
 generation and PromptIndex routing, not direct PEFT export.
 
