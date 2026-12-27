@@ -81,6 +81,23 @@ def _reject_sidecars(file):
             raise FileExistsError(f"existing SQLite sidecar: {sidecar}")
 
 
+def _create_schema(file, cfg):
+    db = sqlite3.connect(file, timeout=_BUSY_TIMEOUT)
+    try:
+        _require_wal(db)
+        with db:
+            db.execute(
+                "CREATE TABLE memory (key BLOB PRIMARY KEY, tokens BLOB NOT NULL, weights BLOB NOT NULL) WITHOUT ROWID"
+            )
+            db.execute("CREATE TABLE metadata (config TEXT, contexts INTEGER, nnz INTEGER)")
+            db.execute("INSERT INTO metadata VALUES (?,0,0)", (json.dumps(asdict(cfg)),))
+            db.execute(
+                "CREATE TABLE counts (key BLOB, token INTEGER, count INTEGER NOT NULL, PRIMARY KEY(key,token)) WITHOUT ROWID"
+            )
+    finally:
+        db.close()
+
+
 def _serialized(method):
     """Serialize use of this object's SQLite connection, including closing."""
 
@@ -255,20 +272,13 @@ class OnlineMemory(SSDMemory):
         _reject_sidecars(file)
         with file.open("xb"):
             pass
-        db = sqlite3.connect(file, timeout=_BUSY_TIMEOUT)
         try:
-            _require_wal(db)
-            with db:
-                db.execute(
-                    "CREATE TABLE memory (key BLOB PRIMARY KEY, tokens BLOB NOT NULL, weights BLOB NOT NULL) WITHOUT ROWID"
-                )
-                db.execute("CREATE TABLE metadata (config TEXT, contexts INTEGER, nnz INTEGER)")
-                db.execute("INSERT INTO metadata VALUES (?,0,0)", (json.dumps(asdict(cfg)),))
-                db.execute(
-                    "CREATE TABLE counts (key BLOB, token INTEGER, count INTEGER NOT NULL, PRIMARY KEY(key,token)) WITHOUT ROWID"
-                )
-        finally:
-            db.close()
+            _create_schema(file, cfg)
+        except BaseException:
+            # Nothing usable was published; let the caller retry in the same place.
+            for suffix in ("", "-wal", "-shm", "-journal"):
+                Path(str(file) + suffix).unlink(missing_ok=True)
+            raise
         return cls(directory, cache_mib=cache_mib)
 
     @classmethod
